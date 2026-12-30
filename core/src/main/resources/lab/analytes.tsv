@@ -1,0 +1,117 @@
+# code	name	short	group	specimen	unit	kind	aliases (;)	accepted units (;)
+# Extend by adding rows. Reference ranges are deliberately absent: only the laboratory's own range is ever used.
+HGB	Hemoglobin	Hb	BLOOD	BLOOD	g/dL	N	hemoglobin;haemoglobin;hb;hgb;hemoglobin hb;haemoglobin hb;hb hemoglobin	g/dL;g/L
+RBC	Red blood cell count	RBC	BLOOD	BLOOD	10^6/uL	N	rbc;rbc count;red blood cell rbc count;red blood cell count;red blood cells count;total rbc count;erythrocyte count;total rbc	10^6/uL;10^12/L
+WBC	Total leucocyte count	WBC	BLOOD	BLOOD	10^3/uL	N	wbc;wbc count;tlc;total leucocyte count;total leukocyte count;total leucocyte count tlc;total leukocyte count tlc;white blood cell count;total wbc count;white blood cell wbc count;leucocyte count;leukocyte count	10^3/uL;/uL;10^9/L
+PLT	Platelet count	Platelets	BLOOD	BLOOD	10^3/uL	N	platelet count;platelets;plt;platelet;platelets count;plt count;thrombocyte count	10^3/uL;/uL;10^9/L;lakh/uL
+HCT	Hematocrit	HCT	BLOOD	BLOOD	%	N	hematocrit;haematocrit;hct;pcv;packed cell volume;hematocrit pcv;haematocrit pcv;packed cell volume pcv;pcv hct;hematocrit hct	%;L/L
+MCV	Mean corpuscular volume	MCV	BLOOD	BLOOD	fL	N	mcv;mean corpuscular volume;mean corpuscular volume mcv;mean cell volume	fL
+MCH	Mean corpuscular hemoglobin	MCH	BLOOD	BLOOD	pg	N	mch;mean corpuscular hemoglobin;mean corpuscular haemoglobin;mean corpuscular hemoglobin mch;mean corpuscular haemoglobin mch;mean cell hemoglobin	pg
+MCHC	Mean corpuscular hemoglobin concentration	MCHC	BLOOD	BLOOD	g/dL	N	mchc;mean corpuscular hemoglobin concentration;mean corpuscular haemoglobin concentration;mean corpuscular hemoglobin concentration mchc;mean corpuscular haemoglobin concentration mchc;mean corpuscular hb concn	g/dL;g/L;%
+RDWCV	Red cell distribution width (CV)	RDW-CV	BLOOD	BLOOD	%	N	rdw;rdw cv;red cell distribution width;red cell distribution width rdw;red cell distribution width rdw cv;red cell distribution width cv;red cell distribution width rdw c v	%
+RDWSD	Red cell distribution width (SD)	RDW-SD	BLOOD	BLOOD	fL	N	rdw sd;red cell distribution width sd;red cell distribution width rdw sd	fL
+MPV	Mean platelet volume	MPV	BLOOD	BLOOD	fL	N	mpv;mean platelet volume;mean platelet volume mpv	fL
+PDW	Platelet distribution width	PDW	BLOOD	BLOOD	fL	N	pdw;platelet distribution width;platelet distribution width pdw	fL;%
+PCT	Plateletcrit	PCT	BLOOD	BLOOD	%	N	pct;plateletcrit;plateletcrit pct	%
+NEUT	Neutrophils	Neutrophils	BLOOD	BLOOD	%	N	neutrophils;neutrophil;polymorphs;segmented neutrophils;neutrophils percentage	%
+LYMPH	Lymphocytes	Lymphocytes	BLOOD	BLOOD	%	N	lymphocytes;lymphocyte;lymphocytes percentage	%
+MONO	Monocytes	Monocytes	BLOOD	BLOOD	%	N	monocytes;monocyte;monocytes percentage	%
+EOS	Eosinophils	Eosinophils	BLOOD	BLOOD	%	N	eosinophils;eosinophil;eosinophils percentage	%
+BASO	Basophils	Basophils	BLOOD	BLOOD	%	N	basophils;basophil;basophils percentage	%
+ANC	Absolute neutrophil count	ANC	BLOOD	BLOOD	10^3/uL	N	anc;absolute neutrophil count;absolute neutrophil count anc;neutrophils absolute	10^3/uL;/uL;10^9/L
+ALC	Absolute lymphocyte count	ALC	BLOOD	BLOOD	10^3/uL	N	alc;absolute lymphocyte count;absolute lymphocyte count alc;lymphocytes absolute	10^3/uL;/uL;10^9/L
+AMC	Absolute monocyte count	AMC	BLOOD	BLOOD	10^3/uL	N	amc;absolute monocyte count;absolute monocyte count amc;monocytes absolute	10^3/uL;/uL;10^9/L
+AEC	Absolute eosinophil count	AEC	BLOOD	BLOOD	10^3/uL	N	aec;absolute eosinophil count;absolute eosinophil count aec;eosinophils absolute	10^3/uL;/uL;10^9/L
+ABC	Absolute basophil count	ABC	BLOOD	BLOOD	10^3/uL	N	absolute basophil count;absolute basophil count abc;basophils absolute	10^3/uL;/uL;10^9/L
+ESR	Erythrocyte sedimentation rate	ESR	INFLAMMATION	BLOOD	mm/hr	N	esr;erythrocyte sedimentation rate;erythrocyte sedimentation rate esr;esr westergren	mm/hr
+CRP	C-reactive protein	CRP	INFLAMMATION	BLOOD	mg/L	N	crp;c reactive protein;c reactive protein crp;c reactive protein quantitative;crp quantitative	mg/L;mg/dL
+HSCRP	High-sensitivity CRP	hs-CRP	INFLAMMATION	BLOOD	mg/L	N	hs crp;hscrp;high sensitivity crp;high sensitivity c reactive protein;c reactive protein high sensitivity;crp high sensitivity	mg/L;mg/dL
+IGE	Immunoglobulin E (total)	IgE	INFLAMMATION	BLOOD	IU/mL	N	ige;total ige;immunoglobulin e;immunoglobulin e ige;immunoglobulin e ige total;ige total	IU/mL;kU/L
+RF	Rheumatoid factor	RF	INFLAMMATION	BLOOD	IU/mL	N	rheumatoid factor;ra factor;rheumatoid factor quantitative;rheumatoid factor rf	IU/mL
+ALT	ALT (SGPT)	ALT	LIVER	BLOOD	U/L	N	alt;sgpt;alt sgpt;sgpt alt;alanine aminotransferase;alanine transaminase;alanine transaminase sgpt;alanine aminotransferase sgpt alt;sgpt alanine transaminase;sgpt alanine transaminase alt;alanine aminotransferase alt sgpt;alanine aminotransferase alt	U/L
+AST	AST (SGOT)	AST	LIVER	BLOOD	U/L	N	ast;sgot;ast sgot;sgot ast;aspartate aminotransferase;aspartate transaminase;aspartate transaminase sgot;aspartate aminotransferase sgot ast;sgot aspartate aminotransferase;sgot aspartate transaminase;aspartate aminotransferase ast sgot;aspartate aminotransferase ast	U/L
+ALP	Alkaline phosphatase	ALP	LIVER	BLOOD	U/L	N	alp;alkaline phosphatase;alkaline phosphatase alp;alk phosphatase	U/L
+GGT	Gamma-glutamyl transferase	GGT	LIVER	BLOOD	U/L	N	ggt;ggtp;gamma gt;gamma glutamyl transferase;gamma glutamyltransferase;gamma glutamyltransferase ggt;gamma glutamyl transferase ggt;gamma glutamyl transpeptidase	U/L
+TBIL	Bilirubin, total	Total bilirubin	LIVER	BLOOD	mg/dL	N	total bilirubin;bilirubin total;bilirubin;bilirubin total t bil	mg/dL;umol/L
+DBIL	Bilirubin, direct	Direct bilirubin	LIVER	BLOOD	mg/dL	N	direct bilirubin;bilirubin direct;conjugated bilirubin;bilirubin conjugated;bilirubin direct conjugated	mg/dL;umol/L
+IBIL	Bilirubin, indirect	Indirect bilirubin	LIVER	BLOOD	mg/dL	N	indirect bilirubin;bilirubin indirect;unconjugated bilirubin;bilirubin unconjugated;bilirubin indirect unconjugated	mg/dL;umol/L
+ALB	Albumin	Albumin	LIVER	BLOOD	g/dL	N	albumin;serum albumin	g/dL;g/L
+TP	Total protein	Total protein	LIVER	BLOOD	g/dL	N	total protein;protein total;total proteins;proteins total	g/dL;g/L
+GLOB	Globulin	Globulin	LIVER	BLOOD	g/dL	N	globulin;globulins	g/dL;g/L
+AGR	Albumin/globulin ratio	A/G ratio	LIVER	BLOOD		N	a g ratio;ag ratio;albumin globulin ratio;a g ratio albumin globulin	ratio
+ASTALT	AST/ALT ratio	AST/ALT	LIVER	BLOOD		N	sgot sgpt;sgot sgpt ratio;ast alt ratio	ratio
+CREA	Creatinine	Creatinine	KIDNEY	BLOOD	mg/dL	N	creatinine;creatinine serum;s creatinine	mg/dL;umol/L
+UREA	Urea	Urea	KIDNEY	BLOOD	mg/dL	N	urea;blood urea;urea blood	mg/dL;mmol/L
+BUN	Blood urea nitrogen	BUN	KIDNEY	BLOOD	mg/dL	N	bun;blood urea nitrogen;blood urea nitrogen bun;urea nitrogen	mg/dL;mmol/L
+EGFR	Estimated GFR	eGFR	KIDNEY	BLOOD	mL/min/1.73m2	N	egfr;e gfr;gfr;egfrcr;estimated gfr;glomerular filtration rate;glomerular filtration rate estimated;estimated glomerular filtration rate;estimated glomerular filtration rate egfr;gfr estimated;egfr ckd epi	mL/min/1.73m2
+URIC	Uric acid	Uric acid	KIDNEY	BLOOD	mg/dL	N	uric acid;serum uric acid	mg/dL;umol/L
+NA	Sodium	Sodium	KIDNEY	BLOOD	mmol/L	N	sodium;na;na sodium;sodium na	mmol/L
+K	Potassium	Potassium	KIDNEY	BLOOD	mmol/L	N	potassium;k;k potassium;potassium k	mmol/L
+CL	Chloride	Chloride	KIDNEY	BLOOD	mmol/L	N	chloride;cl;cl chloride;chloride cl;chlorides	mmol/L
+HCO3	Bicarbonate	Bicarbonate	KIDNEY	BLOOD	mmol/L	N	bicarbonate;hco3;total co2;bicarbonate hco3	mmol/L
+BUNCR	BUN/creatinine ratio	BUN/Creatinine	KIDNEY	BLOOD		N	bun creatinine ratio;bun creatinine	ratio
+URCR	Urea/creatinine ratio	Urea/Creatinine	KIDNEY	BLOOD		N	urea creatinine ratio;urea creatinine	ratio
+CHOL	Total cholesterol	Cholesterol	HEART	BLOOD	mg/dL	N	total cholesterol;cholesterol total;cholesterol;s total cholesterol	mg/dL;mmol/L
+HDL	HDL cholesterol	HDL	HEART	BLOOD	mg/dL	N	hdl;hdl cholesterol;cholesterol hdl;hdl c;hdl cholesterol direct;s hdl cholesterol	mg/dL;mmol/L
+LDL	LDL cholesterol	LDL	HEART	BLOOD	mg/dL	N	ldl;ldl cholesterol;cholesterol ldl;ldl c;ldl cholesterol direct;ldl cholesterol calculated;s ldl cholesterol	mg/dL;mmol/L
+VLDL	VLDL cholesterol	VLDL	HEART	BLOOD	mg/dL	N	vldl;vldl cholesterol;cholesterol vldl;s vldl cholesterol	mg/dL;mmol/L
+TG	Triglycerides	Triglycerides	HEART	BLOOD	mg/dL	N	triglycerides;triglyceride;tg;s triglyceride;s triglycerides	mg/dL;mmol/L
+NHDL	Non-HDL cholesterol	Non-HDL	HEART	BLOOD	mg/dL	N	non hdl cholesterol;non hdl;cholesterol non hdl;non hdl c	mg/dL;mmol/L
+CHR	Cholesterol/HDL ratio	Chol/HDL	HEART	BLOOD		N	chol hdl;cholesterol hdl cholesterol;cholesterol hdl ratio;tc hdl cholesterol ratio;chol hdl ratio;tc hdl ratio;total cholesterol hdl ratio;cholesterol hdl cholesterol ratio	ratio
+LHR	LDL/HDL ratio	LDL/HDL	HEART	BLOOD		N	ldl hdl;ldl hdl cholesterol;ldl hdl ratio;ldl hdl cholesterol ratio	ratio
+LPA	Lipoprotein(a)	Lp(a)	HEART	BLOOD	mg/dL	N	lipoprotein a;lp a;lipoprotein a lp a	mg/dL
+APOA	Apolipoprotein A1	ApoA1	HEART	BLOOD	mg/dL	N	apolipoprotein a1;apo a1;apolipoproteins a1	mg/dL
+APOB	Apolipoprotein B	ApoB	HEART	BLOOD	mg/dL	N	apolipoprotein b;apo b;apolipoproteins b	mg/dL
+APOR	Apolipoprotein B/A1 ratio	ApoB/A1	HEART	BLOOD		N	apolipoprotein b a1 ratio;apo b a1 ratio;apolipoprotein b apo a1 ratio;apo b apo a1 ratio	ratio
+HCY	Homocysteine	Homocysteine	HEART	BLOOD	umol/L	N	homocysteine;homocysteine serum	umol/L
+FBG	Fasting glucose	Fasting glucose	SUGAR	BLOOD	mg/dL	N	glucose fasting;fasting glucose;fasting blood glucose;fasting blood sugar;fbs;fbg;blood sugar fasting;fbs fasting blood sugar;fasting plasma glucose;blood glucose fasting;glucose fasting f	mg/dL;mmol/L
+PPBG	Post-meal glucose	Post-meal glucose	SUGAR	BLOOD	mg/dL	N	glucose pp;post prandial blood glucose;postprandial glucose;post prandial glucose;ppbs;blood sugar pp;post prandial blood sugar;glucose post prandial;blood glucose post prandial;glucose postprandial;ppbg;blood sugar post prandial	mg/dL;mmol/L
+RBG	Random glucose	Random glucose	SUGAR	BLOOD	mg/dL	N	random blood sugar;random blood glucose;glucose random;rbs;blood sugar random;random glucose;random plasma glucose;blood glucose random	mg/dL;mmol/L
+A1C	HbA1c	HbA1c	SUGAR	BLOOD	%	N	hba1c;hb a1c;glycosylated hemoglobin;glycated hemoglobin;glycosylated haemoglobin;glycosylated hemoglobin hba1c;hba1c glycosylated hemoglobin;glycated haemoglobin;glycated hemoglobin hba1c;hba1c glycated hemoglobin;a1c;glyco hemoglobin	%;mmol/mol
+EAG	Estimated average glucose	eAG	SUGAR	BLOOD	mg/dL	N	estimated average glucose;estimated average glucose eag;average estimated glucose;eag;mean blood glucose;average blood glucose	mg/dL;mmol/L
+INS	Insulin (fasting)	Insulin	SUGAR	BLOOD	uIU/mL	N	insulin fasting;fasting insulin	uIU/mL
+TSH	Thyroid-stimulating hormone	TSH	THYROID	BLOOD	uIU/mL	N	tsh;tsh ultrasensitive;thyroid stimulating hormone;thyroid stimulating hormone tsh;tsh thyroid stimulating hormone;thyroid stimulating hormone ultra sensitive;tsh 3rd generation	uIU/mL
+T3	Total T3	T3	THYROID	BLOOD	ng/mL	N	t3;t3 total;total t3;total triiodothyronine;triiodothyronine;triiodothyronine t3;total triiodothyronine t3;triiodothyronine total t3	ng/mL;ng/dL;nmol/L
+T4	Total T4	T4	THYROID	BLOOD	ug/dL	N	t4;t4 total;total t4;total thyroxine;thyroxine;thyroxine t4;total thyroxine t4;thyroxine total t4	ug/dL;nmol/L
+FT3	Free T3	Free T3	THYROID	BLOOD	pg/mL	N	free t3;ft3;t3 free;free triiodothyronine;free triiodothyronine ft3	pg/mL;pmol/L
+FT4	Free T4	Free T4	THYROID	BLOOD	ng/dL	N	free t4;ft4;t4 free;free thyroxine;free thyroxine ft4	ng/dL;pmol/L
+VITD	Vitamin D (25-OH)	Vitamin D	VITAMINS	BLOOD	ng/mL	N	vitamin d;vitamin d 25 oh;25 oh vitamin d;25 hydroxy vitamin d;vitamin d total;vitamin d 25 hydroxy;25 oh vitamin d total;vitamin d3;25 hydroxyvitamin d;vit d	ng/mL;nmol/L
+B12	Vitamin B12	Vitamin B12	VITAMINS	BLOOD	pg/mL	N	vitamin b12;b12;vit b12;cyanocobalamin;vitamin b12 cyanocobalamin;vitamin b 12	pg/mL;pmol/L
+FOL	Folate	Folate	VITAMINS	BLOOD	ng/mL	N	folate;folic acid;vitamin b9;folate serum;vitamin b9 folic acid	ng/mL;nmol/L
+FE	Iron	Iron	VITAMINS	BLOOD	ug/dL	N	iron;iron serum;serum iron	ug/dL;umol/L
+FERR	Ferritin	Ferritin	VITAMINS	BLOOD	ng/mL	N	ferritin;serum ferritin;ferritin serum	ng/mL;ug/L
+TIBC	Total iron-binding capacity	TIBC	VITAMINS	BLOOD	ug/dL	N	tibc;total iron binding capacity;total iron binding capacity tibc	ug/dL;umol/L
+UIBC	Unsaturated iron-binding capacity	UIBC	VITAMINS	BLOOD	ug/dL	N	uibc;unsaturated iron binding capacity;unsaturated iron binding capacity uibc	ug/dL;umol/L
+TSAT	Transferrin saturation	Transferrin sat.	VITAMINS	BLOOD	%	N	transferrin saturation;iron saturation;percent saturation;transferrin saturation tsat;saturation of transferrin	%
+CA	Calcium	Calcium	BONE	BLOOD	mg/dL	N	calcium;calcium total;total calcium;serum calcium;calcium serum	mg/dL;mmol/L
+PHOS	Phosphorus	Phosphorus	BONE	BLOOD	mg/dL	N	phosphorus;phosphorous;phosphate;inorganic phosphorus;phosphorus inorganic	mg/dL;mmol/L
+MG	Magnesium	Magnesium	BONE	BLOOD	mg/dL	N	magnesium;serum magnesium	mg/dL;mmol/L
+AMY	Amylase	Amylase	PANCREAS	BLOOD	U/L	N	amylase;serum amylase	U/L
+LIP	Lipase	Lipase	PANCREAS	BLOOD	U/L	N	lipase;serum lipase	U/L
+PSA	Prostate-specific antigen	PSA	OTHER	BLOOD	ng/mL	N	psa;prostate specific antigen;psa total;total psa;prostate specific antigen psa;prostate specific antigen total	ng/mL
+TROPI	Troponin I	Troponin I	HEART	BLOOD	ng/mL	N	troponin i;trop i	ng/mL
+UCOL	Urine colour	Colour	URINE	URINE		Q	colour;color	
+UAPP	Urine appearance	Appearance	URINE	URINE		Q	appearance;transparency;clarity	
+UPH	Urine pH	pH	URINE	URINE		N	ph;reaction ph;reaction	
+USG	Urine specific gravity	Specific gravity	URINE	URINE		N	specific gravity	
+UPRO	Urine protein	Protein	URINE	URINE		Q	protein;proteins;albumin;urine protein	mg/dL
+UGLU	Urine glucose	Glucose	URINE	URINE		Q	glucose;sugar;urine glucose;urine sugar	mg/dL
+UKET	Urine ketones	Ketones	URINE	URINE		Q	ketones;ketone;ketone bodies;acetone	mg/dL
+UBLD	Urine blood	Blood	URINE	URINE		Q	blood;occult blood	
+UBIL	Urine bilirubin	Bilirubin	URINE	URINE		Q	bilirubin	
+UURO	Urine urobilinogen	Urobilinogen	URINE	URINE		Q	urobilinogen	mg/dL
+UNIT	Urine nitrite	Nitrite	URINE	URINE		Q	nitrite;nitrites	
+ULEU	Urine leucocyte esterase	Leucocyte esterase	URINE	URINE		Q	leucocyte esterase;leukocyte esterase;leucocytes esterase;leucocytes	
+UBSA	Urine bile salts	Bile salts	URINE	URINE		Q	bile salts;bile salt	
+URBC	Urine red blood cells	RBC	URINE	URINE	/HPF	Q	red blood cells rbcs;red blood cells;red blood cell;rbc;rbcs;erythrocytes	/HPF
+UPUS	Urine pus cells	Pus cells	URINE	URINE	/HPF	Q	pus cells;pus cells wbcs;pus cell;wbc;white blood cells	/HPF
+UEPI	Urine epithelial cells	Epithelial cells	URINE	URINE	/HPF	Q	epithelial cells;epithelial cell;squamous epithelial cells	/HPF
+UCAS	Urine casts	Casts	URINE	URINE	/LPF	Q	casts;cast	/LPF
+UCRY	Urine crystals	Crystals	URINE	URINE		Q	crystals;crystal	
+UBAC	Urine bacteria	Bacteria	URINE	URINE		Q	bacteria	
+UYEA	Urine yeast cells	Yeast cells	URINE	URINE		Q	yeast cells;yeast	
+UMA	Urine microalbumin	Microalbumin	URINE	URINE	mg/L	N	microalbumin;microalbumin albumin;microalbumin urine;urine microalbumin	mg/L
+UCRE	Urine creatinine	Urine creatinine	URINE	URINE	mg/dL	N	creatinine urine;urine creatinine;urinary creatinine;creatinine	mg/dL
+UACR	Urine albumin/creatinine ratio	ACR	URINE	URINE	mg/g	N	albumin creatinine ratio;microalbumin creatinine ratio;microalbumin albumin creatinine ratio;acr;urine albumin creatinine ratio;microalbumin albumin cre atinine ratio	mg/g
+BGRP	Blood group	Blood group	BLOOD	BLOOD		Q	blood group;abo group;blood grouping;abo blood group;blood group abo	
+RHF	Rh factor	Rh factor	BLOOD	BLOOD		Q	rh factor;rh typing;rh type;rhesus factor;rh d typing	

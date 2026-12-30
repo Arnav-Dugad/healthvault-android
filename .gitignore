@@ -1,0 +1,16 @@
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+local.properties
+keystore.properties
+*.jks
+*.keystore
+captures/
+.DS_Store
+# Real medical documents must never enter source control.
+/private/
+*.hvault
+*.pdf
+*.PDF

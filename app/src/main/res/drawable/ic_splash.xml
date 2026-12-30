@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:name="ring" android:pathData="M54,28.5 a25.5,25.5 0 1,1 -0.01,0 z" android:strokeColor="@color/mark" android:strokeWidth="5" android:strokeLineCap="round" android:trimPathEnd="0" />
+            <group android:name="key" android:pivotX="54" android:pivotY="54" android:scaleX="0" android:scaleY="0"><path android:pathData="M54,38.2 a8.3,8.3 0 0,1 4.7,15.1 l4.3,12.4 a2.7,2.7 0 0,1 -2.55,3.6 h-12.9 a2.7,2.7 0 0,1 -2.55,-3.6 l4.3,-12.4 a8.3,8.3 0 0,1 4.7,-15.1 z" android:fillColor="@color/mark" /></group>
+        </vector>
+    </aapt:attr>
+    <target android:name="ring"><aapt:attr name="android:animation"><objectAnimator android:propertyName="trimPathEnd" android:duration="420" android:valueFrom="0" android:valueTo="1" android:interpolator="@android:interpolator/fast_out_slow_in" /></aapt:attr></target>
+    <target android:name="key"><aapt:attr name="android:animation"><set>
+        <objectAnimator android:propertyName="scaleX" android:startOffset="160" android:duration="340" android:valueFrom="0" android:valueTo="1" android:interpolator="@android:interpolator/overshoot" />
+        <objectAnimator android:propertyName="scaleY" android:startOffset="160" android:duration="340" android:valueFrom="0" android:valueTo="1" android:interpolator="@android:interpolator/overshoot" />
+    </set></aapt:attr></target>
+</animated-vector>

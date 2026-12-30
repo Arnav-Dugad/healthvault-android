@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Only in builds for testing. Only adb may call it. -->
+        <receiver android:name="io.github.arnavdugad.healthvault.ToolsReceiver" android:exported="true" android:permission="android.permission.DUMP">
+            <intent-filter><action android:name="io.github.arnavdugad.healthvault.TOOLS" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>
