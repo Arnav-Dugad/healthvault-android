@@ -7,3 +7,5 @@
 -assumenosideeffects class android.util.Log { public static int v(...); public static int d(...); public static int i(...); public static int w(...); }
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+# ML Kit finds its parts by the names in the manifest and creates them by reflection.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

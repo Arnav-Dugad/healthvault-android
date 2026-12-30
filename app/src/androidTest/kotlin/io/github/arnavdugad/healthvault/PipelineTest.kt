@@ -48,4 +48,5 @@ class PipelineTest {
         val p = person(); parts.labs.confirm(LabResult(profileId = p.id, printedName = "Haemoglobin", code = "hb", valueText = "11.4", value = 11.4, unit = "g/dL", rangeText = "12.0 - 15.0", low = 12.0, high = 15.0, day = LocalDate.now().toEpochDay()))
         val f = parts.exporter.summary(SummaryRequest(p, null, LocalDate.now(), Section.entries.toSet())); assertTrue(f.readBytes().decodeToString().startsWith("%PDF")); assertTrue(parts.exporter.fhir(p).readText().contains("\"resourceType\"")); assertTrue(parts.exporter.json(p).readText().contains("Haemoglobin")); val l = parts.labs.confirmed.first(); assertEquals(RangeStatus.BELOW, l.single().rangeStatus); assertTrue(parts.exporter.resultsCsv(p, l).readText().contains("11.4"))
     }
+    @Test fun aTestNameFindsPapersThatMentionIt() = runBlocking { val p = person(); val id = parts.documents.import(pdf()).id; read(id, 40); parts.documents.save(parts.documents.get(id)!!.copy(profileId = p.id, title = "Report")); val h = parts.search.run("haemoglobin").hits; assertTrue("$h", h.any { it.refId == id }) }
 }

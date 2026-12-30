@@ -26,6 +26,8 @@ data class Query(
     val maxAmount: Long? = null,
     val people: List<Person> = emptyList(),
     val analytes: List<String> = emptyList(),
+    /** The words that named those tests, to find papers that mention them without a confirmed result. */
+    val named: List<String> = emptyList(),
     val limit: Int? = null,
 ) { val isEmpty get() = terms.isEmpty() && types.isEmpty() && categories.isEmpty() && from == null && to == null && minAmount == null && maxAmount == null && people.isEmpty() && analytes.isEmpty() }
 
@@ -56,7 +58,7 @@ class QueryParser(private val registry: AnalyteRegistry = AnalyteRegistry.defaul
             val ym = YearMonth.of(y, month)
             when { m.value.startsWith(" since") || m.value.startsWith(" after") -> { from = ym.atDay(1); to = today }; m.value.startsWith(" before") -> to = ym.atDay(1).minusDays(1); else -> { from = ym.atDay(1); to = ym.atEndOfMonth() } }; true
         }
-        take(Regex(" (since |after |before |in |from |of )((?:19|20)\\d{2})(?= )")) { m -> val y = m.groupValues[2].toInt(); when (m.groupValues[1].trim()) { "since", "after" -> { from = LocalDate.of(y, 1, 1); to = today }; "before" -> to = LocalDate.of(y - 1, 12, 31); else -> { from = LocalDate.of(y, 1, 1); to = LocalDate.of(y, 12, 31) } }; true }
+        take(Regex(" (since |after |before |in |from |of )?((?:19|20)\\d{2})(?= )(?! (?:iu|mg|mcg|ml|units?|rs|rupees)\\b)")) { m -> val y = m.groupValues[2].toInt(); if (m.groupValues[1].isEmpty() && y !in 1990..today.year + 1) return@take false; when (m.groupValues[1].trim()) { "since", "after" -> { from = LocalDate.of(y, 1, 1); to = today }; "before" -> to = LocalDate.of(y - 1, 12, 31); else -> { from = LocalDate.of(y, 1, 1); to = LocalDate.of(y, 12, 31) } }; true }
         Dates.findAll(t).firstOrNull()?.let { (r, d) -> from = d; to = d; t = t.removeRange(r) }
         take(Regex(" (?:last|latest|recent|previous|past) $number(?= )")) { m -> limit = n(m.groupValues[1]); true }
 
@@ -68,7 +70,7 @@ class QueryParser(private val registry: AnalyteRegistry = AnalyteRegistry.defaul
             if (hit.isNotEmpty()) take(Regex(" (?:my |our )?(?:$words)(?:'s|s)?(?= )")) { who += hit; true }
         }
 
-        val analytes = LinkedHashSet<String>()
+        val analytes = LinkedHashSet<String>(); val named = ArrayList<String>()
         // Longest names first, so "vitamin d" wins over "d" and "free t4" over "t4".
         val words = t.trim().split(' ').filter { it.isNotBlank() }.toMutableList()
         var size = minOf(5, words.size)
@@ -78,7 +80,7 @@ class QueryParser(private val registry: AnalyteRegistry = AnalyteRegistry.defaul
                 val phrase = words.subList(i, i + size).joinToString(" ").trim(',', '.')
                 if (phrase.length >= 2 && phrase !in STOP && phrase !in setOf("na", "k", "fe", "ph", "blood", "protein", "sugar", "glucose", "color", "colour", "reaction", "clarity")) {
                     val m = registry.match(phrase, Specimen.BLOOD)?.takeIf { it.score >= 0.9 || size == 1 && phrase.length > 6 && it.score >= 0.78 }
-                    if (m != null) { analytes += m.analyte.code; repeat(size) { words.removeAt(i) }; continue }
+                    if (m != null) { analytes += m.analyte.code; named += phrase.split(' '); repeat(size) { words.removeAt(i) }; continue }
                 }
                 i++
             }
@@ -86,14 +88,14 @@ class QueryParser(private val registry: AnalyteRegistry = AnalyteRegistry.defaul
         }
         val rest = " " + words.joinToString(" ") + " "
         t = rest
-        for ((r, codes) in FAMILIES) take(r) { analytes += codes; true }
+        for ((r, codes) in FAMILIES) take(r) { analytes += codes; named += it.value.trim().split(' '); true }
 
         val types = LinkedHashSet<RecordType>(); val categories = LinkedHashSet<DocCategory>()
         for ((r, c) in CATEGORY) take(r) { categories += c; types += RecordType.DOCUMENT; true }
         for ((r, ty) in TYPES) take(r) { types += ty; true }
         if (analytes.isNotEmpty() && categories == setOf(DocCategory.LAB)) { types += RecordType.LAB }
         val terms = t.split(' ').map { it.trim(',', '.', '\'', ':', ';', '-') }.map { it.removeSuffix("'s") }.filter { it.length > 1 && it !in STOP }
-        return Query(raw.trim(), terms, types, categories, from, to, min, max, who.distinct(), analytes.toList(), limit)
+        return Query(raw.trim(), terms, types, categories, from, to, min, max, who.distinct(), analytes.toList(), named, limit)
     }
 
     companion object {

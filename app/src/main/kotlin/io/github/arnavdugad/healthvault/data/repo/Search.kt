@@ -22,7 +22,9 @@ class Search @Inject constructor(private val dao: SearchDao, private val people:
 
     suspend fun run(text: String, filter: SearchFilter = SearchFilter(), limit: Int = 200): SearchResult = withContext(Dispatchers.Default) {
         val q = parser.parse(text, people.persons(), LocalDate.now())
-        val first = find(q, q.terms, filter, limit)
+        // "Urea" means the confirmed results of that test, and also every paper that mentions it.
+        val papers = if (q.analytes.isEmpty() || q.types.any { it != RecordType.LAB && it != RecordType.DOCUMENT }) emptyList() else find(q.copy(analytes = emptyList(), types = setOf(RecordType.DOCUMENT)), q.named + q.terms, filter, limit).filter { it.type == RecordType.DOCUMENT }
+        val first = (find(q, q.terms, filter, limit) + papers).distinctBy { it.type to it.refId }.let { l -> if (papers.isEmpty()) l else l.sortedByDescending { it.day ?: Long.MAX_VALUE }.take(q.limit ?: limit) }
         if (first.isNotEmpty() || q.terms.isEmpty()) return@withContext SearchResult(q, first)
         // Nothing found: look for the closest words that do occur in the records.
         val vocabulary = dao.titles().flatMap { it.lowercase().split(Regex("[^\\p{L}\\p{M}\\p{N}]+")) }.filter { it.length > 3 }.toSet()

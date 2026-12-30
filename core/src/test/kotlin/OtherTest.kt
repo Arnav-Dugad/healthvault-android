@@ -110,6 +110,7 @@ class SearchTest {
     private val today = LocalDate.of(2026, 12, 30); private val q = QueryParser()
     private val people = listOf(Person("1", "Rohan Example", Relation.SELF), Person("2", "Mohan Example", Relation.FATHER), Person("3", "Kavita Example", Relation.MOTHER))
     private fun p(s: String) = q.parse(s, people, today)
+    @Test fun `a year alone is a year and a dose is not`() { val y = p("thyroid 2024"); assertEquals(LocalDate.of(2024, 1, 1), y.from); assertEquals(LocalDate.of(2024, 12, 31), y.to); assertTrue(y.terms.isEmpty()); assertEquals(listOf("thyroid"), y.named); assertNull(p("cholecalciferol 2000 iu").from); assertNull(p("policy 1234").from) }
     @Test fun examplesFromTheBrief() {
         p("Blood reports from December").let { assertEquals(setOf(DocCategory.LAB), it.categories); assertEquals(LocalDate.of(2026, 12, 1), it.from); assertTrue(it.terms.isEmpty()) }
         p("Father's cholesterol").let { assertEquals(listOf("2"), it.people.map { x -> x.id }); assertEquals(listOf("CHOL"), it.analytes) }

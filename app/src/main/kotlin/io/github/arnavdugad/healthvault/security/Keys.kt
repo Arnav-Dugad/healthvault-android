@@ -27,7 +27,8 @@ class Keys @Inject constructor(@ApplicationContext private val context: Context)
     private val store: KeyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
     private val vault: ByteArray by lazy { synchronized(LOCK) { read() ?: create() } }
-    fun database(): ByteArray = Kdf.hkdf(vault, ByteArray(0), "healthvault database")
+    /** In SQLCipher's raw form. The key is random already, so stretching it like a password would only slow every start. */
+    fun database(): ByteArray = "x'${Kdf.hkdf(vault, ByteArray(0), "healthvault database").joinToString("") { "%02x".format(it) }}'".toByteArray(Charsets.US_ASCII)
     fun files(): ByteArray = Kdf.hkdf(vault, ByteArray(0), "healthvault files")
     fun pin(): ByteArray = Kdf.hkdf(vault, ByteArray(0), "healthvault pin")
 
