@@ -15,12 +15,15 @@ All test data is invented. Real medical documents never belong in this repositor
 | `LabTest` | 19 | Lab parser on invented layouts, ranges, units, misread characters, hostile input |
 | `OtherTest` | 28 | Encryption, backup format, dates, money, search queries, dose plans across time zones and clock changes, page finder |
 | `AiTest` | 54 | Checks on the model's text: numbers, sources, range words, advice; reading of documents and results; dose patterns |
+| `LinkTest` | 17 | Encrypted line between two phones: messages of every length, a phone without the code, changed bytes, an early end, only addresses at home; better and worse against the printed range; units and dates as words; goodbyes; which organ a test belongs to |
 | `VaultTest` | 7 | Nothing readable on disk, database closed without key, altered files refused, PIN delays, a locked person stays hidden, complete deletion |
 | `PipelineTest` | 7 | PDF and photo to confirmed result with real OCR, duplicates, damaged and foreign files, a 24-page PDF, exports, search in papers |
 | `BackupTest` | 4 | Full restore, wrong password and damage, merging, one person alone |
 | `RemindersTest` | 5 | Alarm set and removed, snooze, names hidden, stock, visits |
 | `MindTest` | 7 | Migration, nothing without a model, second reading, correction, only confirmed and visible records, questions before reading, outdated summaries |
-| `ScreensTest` | 11 | Every tab and place under More, names and sizes of touch targets, restart, rotation, 200 % print, no network, lock, undo |
+| `SyncTest` | 9 | Two databases over a real encrypted socket: equal afterwards, newer version wins, deletions stay, one person entered twice, namesakes, only chosen people, doses and stock, a refusal, a locked person neither named nor sent |
+| `VoiceTest` | 6 | With a pretend voice: sentences marked while spoken, stopping, no voice, no permission; reading a sync code that is askew and small; what the family rings count |
+| `ScreensTest` | 15 | Every tab and place under More, names and sizes of touch targets, restart, rotation, 200 % print, no network, lock, undo, a conversation, the body map, one person's day, a health story |
 
 `PrivateLayouts` is a local aid. It is skipped unless `HV_PRIVATE_LAYOUTS` points to a folder outside the repository.
 
@@ -48,6 +51,8 @@ adb install -r app/build/outputs/apk/staging/app-staging.apk
 adb shell am broadcast -a io.github.arnavdugad.healthvault.TOOLS -p io.github.arnavdugad.healthvault.staging --es do ocr
 adb logcat -d -s System.out        # should say: read “Haemoglobin 12.4 g/dL”
 ```
+
+`--es do hear --es q 'first question|second question'` replaces the microphone by those sentences, so that a conversation can be tried without speaking.
 
 `--es do sample` loads the invented family, `fill` adds 1,000 documents and 5,000 results, `search` times ten questions.
 

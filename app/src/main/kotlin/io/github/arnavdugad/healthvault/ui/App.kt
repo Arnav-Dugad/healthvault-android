@@ -70,6 +70,7 @@ import io.github.arnavdugad.healthvault.data.repo.People
 import io.github.arnavdugad.healthvault.security.AppLock
 import io.github.arnavdugad.healthvault.ui.assistant.AskScreen
 import io.github.arnavdugad.healthvault.ui.assistant.SetupScreen
+import io.github.arnavdugad.healthvault.ui.body.BodyScreen
 import io.github.arnavdugad.healthvault.ui.backup.BackupScreen
 import io.github.arnavdugad.healthvault.ui.components.*
 import io.github.arnavdugad.healthvault.ui.emergency.EmergencyScreen
@@ -84,6 +85,8 @@ import io.github.arnavdugad.healthvault.ui.money.*
 import io.github.arnavdugad.healthvault.ui.more.MoreScreen
 import io.github.arnavdugad.healthvault.ui.onboarding.Onboarding
 import io.github.arnavdugad.healthvault.ui.records.*
+import io.github.arnavdugad.healthvault.ui.story.*
+import io.github.arnavdugad.healthvault.ui.sync.*
 import io.github.arnavdugad.healthvault.ui.scan.ScanScreen
 import io.github.arnavdugad.healthvault.ui.search.SearchScreen
 import io.github.arnavdugad.healthvault.ui.settings.*
@@ -96,7 +99,7 @@ import io.github.arnavdugad.healthvault.ui.visits.*
 import javax.inject.Inject
 
 @HiltViewModel
-class AppVm @Inject constructor(val settings: Settings, val lock: AppLock, val people: People, val inbound: Inbound, val documents: Documents, messages: Messages) : Vm(messages) {
+class AppVm @Inject constructor(val settings: Settings, val lock: AppLock, val people: People, val inbound: Inbound, val documents: Documents, val voice: io.github.arnavdugad.healthvault.voice.Voice, messages: Messages) : Vm(messages) {
     val prefs = settings.state
     /** Files another app sent. One goes straight to filing, several wait in the inbox. */
     fun importAll(files: List<android.net.Uri>, one: (String) -> Unit, many: () -> Unit) = act {
@@ -114,7 +117,9 @@ fun App(vm: AppVm = hiltViewModel()) {
         val dark = when (prefs.theme) { ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme(); ThemeMode.DARK -> true; ThemeMode.LIGHT -> false }
         val window = LocalActivity.current?.window
         LaunchedEffect(dark, window) { if (window != null) androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
-        CompositionLocalProvider(LocalPhotos provides { n, w -> vm.documents.image(n, w)?.asImageBitmap() }) {
+        // Nothing is read aloud behind a lock or from the background.
+        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { vm.voice.hush() }; LaunchedEffect(locked) { if (locked) vm.voice.hush() }
+        CompositionLocalProvider(io.github.arnavdugad.healthvault.ui.assistant.LocalVoice provides vm.voice, LocalPhotos provides { n, w -> vm.documents.image(n, w)?.asImageBitmap() }) {
             Surface(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }, color = cs.background, contentColor = cs.onBackground) {
                 val stage = when { audience == null -> 0; !prefs.onboarded -> 1; locked -> 2; else -> 3 }
                 AnimatedContent(stage, transitionSpec = { (fadeIn(tween(260)) + scaleIn(tween(320), 0.97f)) togetherWith fadeOut(tween(160)) }, label = "stage") { s ->
@@ -135,7 +140,7 @@ private fun Main(vm: AppVm) {
     val wide = windowSize.width >= 720.dp
     LaunchedEffect(Unit) { vm.messages.flow.collect { m -> if (snack.showSnackbar(m.text(context), m.action?.invoke(context), duration = if (m.undo != null) SnackbarDuration.Long else SnackbarDuration.Short) == SnackbarResult.ActionPerformed) m.undo?.invoke() } }
     val route by vm.inbound.route.collectAsStateWithLifecycle(); val files by vm.inbound.files.collectAsStateWithLifecycle()
-    LaunchedEffect(route) { val r = route ?: return@LaunchedEffect; vm.inbound.route.value = null; when (r) { "home" -> nav.home(); "medicines" -> nav.go(Medicines); "appointments" -> nav.go(Visits); "update" -> nav.go(Update); "ai" -> nav.go(AiSetup); "ask" -> nav.go(AskAi()); "scan" -> nav.go(Scan); "search" -> nav.go(SearchAll); "emergency" -> nav.go(Emergency()) } }
+    LaunchedEffect(route) { val r = route ?: return@LaunchedEffect; vm.inbound.route.value = null; when (r) { "home" -> nav.home(); "medicines" -> nav.go(Medicines); "appointments" -> nav.go(Visits); "update" -> nav.go(Update); "ai" -> nav.go(AiSetup); "ask" -> nav.go(AskAi()); "talk" -> { if (c.currentDestination?.hasRoute(AskAi::class) == true) nav.back(); nav.go(AskAi(talk = true)) }; "sync" -> nav.go(Syncing); "scan" -> nav.go(Scan); "search" -> nav.go(SearchAll); "emergency" -> nav.go(Emergency()) } }
     LaunchedEffect(files) { if (files.isNotEmpty()) vm.importAll(files, { nav.go(Filing(it, true)) }, { nav.tab(Records) }) }
     CompositionLocalProvider(LocalNav provides nav) {
         Row(Modifier.fillMaxSize()) {
@@ -181,12 +186,12 @@ private inline fun <reified T : Any> NavGraphBuilder.page(crossinline content: @
         enterTransition = { if (flat()) fadeIn(tween(200, 60)) + scaleIn(tween(240, 60), 0.985f) else slideInHorizontally(Motion.soft()) { it / 5 } + fadeIn(tween(220)) }, exitTransition = { if (flat()) fadeOut(tween(90)) else slideOutHorizontally(Motion.soft()) { -it / 10 } + fadeOut(tween(160)) },
         popEnterTransition = { if (flat()) fadeIn(tween(200, 60)) else slideInHorizontally(Motion.soft()) { -it / 10 } + fadeIn(tween(220)) }, popExitTransition = { if (flat()) fadeOut(tween(90)) else slideOutHorizontally(Motion.soft()) { it / 5 } + fadeOut(tween(160)) }) {
         page<Home> { HomeScreen() }; page<Records> { RecordsScreen() }; page<Health> { HealthScreen() }; page<Family> { FamilyScreen() }; page<More> { MoreScreen() }
-        page<Scan> { ScanScreen() }; page<Filing> { FilingScreen(it) }; page<Results> { ResultsScreen(it) }; page<Viewer> { ViewerScreen(it) }; page<Report> { ReportScreen(it) }
-        page<Test> { TestScreen(it) }; page<Measures> { MeasuresScreen(it) }; page<Compare> { CompareScreen(it) }; page<Timeline> { TimelineScreen(it) }
+        page<Scan> { ScanScreen() }; page<Filing> { FilingScreen(it) }; page<Results> { ResultsScreen(it) }; page<Viewer> { ViewerScreen(it) }; page<Report> { ReportScreen(it) }; page<Story> { StoryScreen(it) }
+        page<Body> { BodyScreen(it) }; page<Test> { TestScreen(it) }; page<Measures> { MeasuresScreen(it) }; page<Compare> { CompareScreen(it) }; page<Timeline> { TimelineScreen(it) }
         page<Medicines> { MedicinesScreen() }; page<MedicineEdit> { MedicineEditScreen(it) }; page<MedicineView> { MedicineScreen(it) }
         page<Visits> { VisitsScreen() }; page<VisitEdit> { VisitEditScreen(it) }; page<VisitView> { VisitScreen(it) }; page<Doctors> { DoctorsScreen() }; page<Vaccines> { VaccinesScreen() }
         page<Expenses> { ExpensesScreen() }; page<Receipt> { ExpensesScreen(it.document) }; page<Insurance> { InsuranceScreen() }; page<PolicyView> { PolicyScreen(it) }; page<Emergency> { EmergencyScreen(it) }; page<SearchAll> { SearchScreen() }; page<AskAi> { AskScreen(it) }; page<AiSetup> { SetupScreen() }
-        page<Summary> { SummaryScreen(it) }; page<BackupRestore> { BackupScreen() }; page<SecuritySettings> { SecurityScreen() }; page<AppSettings> { SettingsScreen() }; page<Help> { HelpScreen() }; page<Licences> { LicencesScreen() }; page<Update> { UpdateScreen() }
+        page<Summary> { SummaryScreen(it) }; page<BackupRestore> { BackupScreen() }; page<Syncing> { SyncScreen() }; page<SecuritySettings> { SecurityScreen() }; page<AppSettings> { SettingsScreen() }; page<Help> { HelpScreen() }; page<Licences> { LicencesScreen() }; page<Update> { UpdateScreen() }
         page<PersonEdit> { PersonEditScreen(it) }; page<PersonView> { PersonScreen(it) }
     }
 }

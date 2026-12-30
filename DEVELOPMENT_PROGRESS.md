@@ -15,6 +15,7 @@ Last updated: 30 December 2026
 - [x] Measurements on the emulator
 - [x] Documents
 - [x] Version 1.1.0: AI on the phone (Gemma 4) for reading, answers and summaries; better reading of units; database version 2
+- [x] Version 1.2.0: talking with the AI, health story, body map, charts inside answers, rings for the family, sync between two phones; database version 3
 
 ## Decisions by the owner
 
@@ -29,6 +30,7 @@ Last updated: 30 December 2026
 
 - [ ] Trial on a physical phone: camera, fingerprint, reminders under power saving
 - [ ] Android 14 to 16
+- [ ] Talking with real speech, and a sync between two real phones
 - [ ] The AI on a real phone: speed, heat, graphics chip, the larger model
 - [x] Update from one published version to the next: 1.0.0 to 1.0.1 and 1.0.1 to 1.1.0 on the emulator, records kept
 

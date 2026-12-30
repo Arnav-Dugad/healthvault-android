@@ -1,6 +1,6 @@
 # Database
 
-Room over SQLCipher, in write-ahead logging mode. The whole file is encrypted, including the search index. This page describes version 1; the exact schema is in `app/schemas`.
+Room over SQLCipher, in write-ahead logging mode. The whole file is encrypted, including the search index. This page describes version 3; the exact schema is in `app/schemas`.
 
 - Days are stored as days since 1970, so a date never moves with the time zone. Moments are stored in UTC milliseconds.
 - Money is a whole number in the smallest unit, never a decimal fraction.
@@ -117,6 +117,12 @@ What each person has chosen to show on their card. Deleted together with its par
 
 `profileId`, `showName`, `showBirth`, `showBlood`, `factIds`, `medicationIds`, `contactIds`, `instructions`, `instructionsBy`, `updatedAt`
 
+## gone
+
+What was deleted and when, written by triggers. It keeps a sync from bringing deleted records back. It holds no content.
+
+`id`, `at`
+
 ## search
 
 Full-text index (FTS4) over all of the above.
@@ -134,3 +140,4 @@ Full-text index (FTS4) over all of the above.
 |---|---|---|
 | 1 | 1.0.0 | First |
 | 2 | 1.1.0 | Columns `profile.brief`, `document.insight`, `page.seen` |
+| 3 | 1.2.0 | Table `gone` with its triggers |

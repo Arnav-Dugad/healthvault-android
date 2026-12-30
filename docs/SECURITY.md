@@ -8,6 +8,10 @@
 | Optional AI, only after you tap download | huggingface.co | That your internet address downloaded that model |
 | When you share, print or save a file | Whoever you choose | The contents of that file, no longer encrypted. The app says so first |
 
+| When you sync, started on both phones | The phone whose code was scanned, inside your own network | The records of the people you chose, encrypted on the way |
+
+The phone's own speech service may fetch a language pack if you ask for it. That is a connection of that service, not of this app.
+
 There is no account, server, advertising, analytics or crash reporting. ML Kit's components for sending usage statistics are removed from the app. Unencrypted connections are blocked.
 
 ## Encryption
@@ -33,6 +37,20 @@ There is no account, server, advertising, analytics or crash reporting. ML Kit's
 - It has no tools. It cannot change records, open links or send anything. What it suggests for a document is filed only when you confirm.
 - What it wrote about documents and people is stored in the encrypted database. Conversations are not stored.
 
+## Talking
+
+- The app uses only the recogniser that works on the phone, and only voices that need no network. If there is none, it says so and does not turn to an online one.
+- The microphone is open only while the screen says "Listening". The app keeps no recording.
+- Recogniser and voice are parts of the phone's system and see what is said and spoken. They get general medical words as hints, never names or values from your records.
+
+## Sync
+
+- The QR code holds an address and a secret of 256 random bits, made for one meeting. The app connects only to addresses inside a home network.
+- Both phones make a new X25519 key for the connection and mix it with that secret. Each proves that it knows the secret before the other sends anything. Everything after that is AES-256-GCM, in numbered messages.
+- Someone on the same Wi-Fi sees that two phones talk and how much, but not what. Someone who photographs the code while it is shown could take the place of your other phone, so the phone that shows it names the other one and asks first.
+- Once connected, the phones tell each other the names of the chosen people, their birthdays and how many records they have. The records themselves follow only after both sides have agreed.
+- People behind their own PIN are left out until they are opened. PINs, colours and settings are not sent.
+
 ## Plain copies
 
 - A file you share is written to a private folder that only the chosen app may read. The folder is emptied at every start and shortly after sharing.
@@ -49,6 +67,8 @@ There is no account, server, advertising, analytics or crash reporting. ML Kit's
 | Permission | Why |
 |---|---|
 | Camera | Scanning. Asked for on first use |
+| Microphone | Talking with the AI. Asked for on first use |
+| Local network | Sync. Asked for on first use, on Android 17 and newer |
 | Notifications, exact alarms, start after boot, vibration | Reminders |
 | Internet, network state | Updates and the optional AI |
 | Install packages, update without asking | Installing HealthVault's own updates |

@@ -20,6 +20,10 @@ import kotlinx.serialization.Serializable
 @Serializable data class Results(val id: String)
 @Serializable data class Viewer(val id: String, val page: Int = 0, val result: String? = null)
 @Serializable data class Report(val id: String)
+/** A report told in a few pages, to swipe through. */
+@Serializable data class Story(val id: String)
+/** The drawing of the body of one person, opened at [place] if there is one. */
+@Serializable data class Body(val who: String, val place: String? = null)
 @Serializable data class Test(val who: String, val key: String)
 @Serializable data class Measures(val who: String, val kind: String, val name: String = "")
 @Serializable data class Compare(val who: String? = null)
@@ -40,10 +44,11 @@ import kotlinx.serialization.Serializable
 @Serializable data class Emergency(val who: String? = null)
 @Serializable object SearchAll
 /** Questions for the model. [question] is asked at once. */
-@Serializable data class AskAi(val question: String? = null)
+@Serializable data class AskAi(val question: String? = null, /** Starts listening at once. */ val talk: Boolean = false)
 @Serializable object AiSetup
 @Serializable data class Summary(val who: String? = null, val visit: String? = null)
 @Serializable object BackupRestore
+@Serializable object Syncing
 @Serializable object SecuritySettings
 @Serializable object AppSettings
 @Serializable object Help

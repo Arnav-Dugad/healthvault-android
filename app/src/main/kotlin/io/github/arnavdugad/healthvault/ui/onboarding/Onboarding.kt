@@ -57,6 +57,7 @@ import io.github.arnavdugad.healthvault.ui.backup.RestoreSheet
 import io.github.arnavdugad.healthvault.ui.components.*
 import io.github.arnavdugad.healthvault.ui.lock.NewPin
 import io.github.arnavdugad.healthvault.ui.res
+import io.github.arnavdugad.healthvault.ui.sync.SyncScreen
 import io.github.arnavdugad.healthvault.ui.text
 import io.github.arnavdugad.healthvault.ui.theme.Motion
 import io.github.arnavdugad.healthvault.ui.theme.meaning
@@ -66,7 +67,7 @@ import javax.inject.Inject
 class OnboardingVm @Inject constructor(private val settings: Settings, private val lock: AppLock, private val people: People, private val sample: io.github.arnavdugad.healthvault.demo.SampleFamily, messages: Messages) : Vm(messages) {
     val loading = kotlinx.coroutines.flow.MutableStateFlow<Float?>(null)
     fun lookAround() = act { if (loading.value != null) return@act; loading.value = 0f; try { sample.load { loading.value = it }; finish(null) } finally { loading.value = null } }
-    val prefs = settings.state
+    val prefs = settings.state; val audience = people.audience
     fun setPin(pin: String, biometric: Boolean) = act { lock.setPin(pin); settings.update { it.copy(biometric = biometric) }; lock.unlock() }
     fun removePin() = act { lock.removeLock() }
     fun update(c: (io.github.arnavdugad.healthvault.data.Prefs) -> io.github.arnavdugad.healthvault.data.Prefs) = act { settings.update(c) }
@@ -75,23 +76,24 @@ class OnboardingVm @Inject constructor(private val settings: Settings, private v
 
 @Composable
 fun Onboarding(vm: OnboardingVm = hiltViewModel()) {
-    var step by rememberSaveable { mutableIntStateOf(0) }; var pin by remember { mutableStateOf(false) }; var restore by remember { mutableStateOf(false) }; val context = LocalContext.current
+    var step by rememberSaveable { mutableIntStateOf(0) }; var pin by remember { mutableStateOf(false) }; var restore by remember { mutableStateOf(false) }; var sync by rememberSaveable { mutableStateOf(false) }; val family = vm.audience.collectAsStateWithLifecycle().value?.everyone.orEmpty(); val context = LocalContext.current
     BackHandler(step > 0 || pin) { if (pin) pin = false else step-- }
     if (pin) { NewPin(stringResource(R.string.choose_a_6_digit_pin), { pin = false }) { vm.setPin(it, Biometric.available(context)); pin = false }; return }
+    if (sync) { SyncScreen({ sync = false; if (family.isNotEmpty()) step = 1 }); return }
     AnimatedContent(step, transitionSpec = { val d = if (targetState > initialState) 1 else -1; (slideInHorizontally(Motion.soft()) { d * it / 4 } + fadeIn(tween(240))) togetherWith (slideOutHorizontally(Motion.soft()) { -d * it / 4 } + fadeOut(tween(140))) }, label = "step") { s ->
-        when (s) { 0 -> Welcome(vm.loading.collectAsStateWithLifecycle().value, { step = 1 }, { restore = true }) { vm.lookAround() }; 1 -> Privacy(vm, { step = 0 }, { pin = true }) { step = 2 }; else -> FirstPerson({ step = 1 }) { vm.finish(it) } }
+        when (s) { 0 -> Welcome(vm.loading.collectAsStateWithLifecycle().value, { step = 1 }, { sync = true }, { restore = true }) { vm.lookAround() }; 1 -> Privacy(vm, { step = 0 }, { pin = true }) { if (family.isEmpty()) step = 2 else vm.finish(null) }; else -> FirstPerson({ step = 1 }) { vm.finish(it) } }
     }
     if (restore) RestoreSheet({ restore = false }) { vm.finish(null) }
 }
 
-@Composable private fun Welcome(loading: Float?, next: () -> Unit, restore: () -> Unit, look: () -> Unit) = Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+@Composable private fun Welcome(loading: Float?, next: () -> Unit, sync: () -> Unit, restore: () -> Unit, look: () -> Unit) = Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = 560.dp).padding(horizontal = 28.dp)) {
         Papers(Modifier.fillMaxWidth().height(340.dp).clearAndSetSemantics { })
         Text(stringResource(R.string.your_familys_health_records_together_at_last), Modifier.semantics { heading() }, style = ty.displaySmall)
         Text(stringResource(R.string.photograph_or_import_a_report_healthvault_re), Modifier.padding(top = 14.dp), cs.onSurfaceVariant, style = ty.bodyLarge)
         Text(stringResource(R.string.no_account_no_ads_nothing_is_uploaded), Modifier.padding(top = 14.dp, bottom = 20.dp), cs.primary, style = ty.titleMedium)
     }
-    Column(Modifier.widthIn(max = 560.dp).padding(horizontal = 28.dp).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) { if (loading != null) { Text(stringResource(R.string.preparing_an_invented_family), style = ty.titleMedium); androidx.compose.material3.LinearProgressIndicator({ loading }, Modifier.fillMaxWidth().padding(vertical = 18.dp)) } else { PrimaryButton(stringResource(R.string.get_started), Modifier.fillMaxWidth(), onClick = next); FlowRow(Modifier.padding(top = 4.dp), Arrangement.Center) { TextButton(restore) { Text(stringResource(R.string.i_have_a_backup), style = ty.labelLarge) }; TextButton(look) { Text(stringResource(R.string.look_around_first), style = ty.labelLarge) } } } }
+    Column(Modifier.widthIn(max = 560.dp).padding(horizontal = 28.dp).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) { if (loading != null) { Text(stringResource(R.string.preparing_an_invented_family), style = ty.titleMedium); androidx.compose.material3.LinearProgressIndicator({ loading }, Modifier.fillMaxWidth().padding(vertical = 18.dp)) } else { PrimaryButton(stringResource(R.string.get_started), Modifier.fillMaxWidth(), onClick = next); SoftButton(stringResource(R.string.my_family_is_on_another_phone), Modifier.padding(top = 10.dp).fillMaxWidth(), R.drawable.ic_phones, onClick = sync); FlowRow(Modifier.padding(top = 4.dp), Arrangement.Center) { TextButton(restore) { Text(stringResource(R.string.i_have_a_backup), style = ty.labelLarge) }; TextButton(look) { Text(stringResource(R.string.look_around_first), style = ty.labelLarge) } } } }
 }
 
 private const val KEY = "M54,38.2 a8.3,8.3 0 0,1 4.7,15.1 l4.3,12.4 a2.7,2.7 0 0,1 -2.55,3.6 h-12.9 a2.7,2.7 0 0,1 -2.55,-3.6 l4.3,-12.4 a8.3,8.3 0 0,1 4.7,-15.1 z"

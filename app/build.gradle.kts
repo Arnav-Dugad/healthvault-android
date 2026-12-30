@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.arnavdugad.healthvault"
         minSdk = 34
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.1.0"
+        versionCode = 5
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "UPDATE_REPO", "\"Arnav-Dugad/healthvault-android\"")
     }

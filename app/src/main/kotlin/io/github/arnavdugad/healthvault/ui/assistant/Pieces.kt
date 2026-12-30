@@ -56,6 +56,10 @@ import io.github.arnavdugad.healthvault.core.ai.Point
 import io.github.arnavdugad.healthvault.core.ai.Rx
 import io.github.arnavdugad.healthvault.core.doc.DocCategory
 import io.github.arnavdugad.healthvault.core.util.Money
+import io.github.arnavdugad.healthvault.core.lab.RangeStatus
+import io.github.arnavdugad.healthvault.core.lab.Units
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import io.github.arnavdugad.healthvault.ui.*
 import io.github.arnavdugad.healthvault.data.repo.point
 import io.github.arnavdugad.healthvault.ui.components.*
@@ -93,20 +97,42 @@ private val CITE = Regex("\\s*\\[(\\d{1,3})]"); private val HALF = Regex("\\s*\\
 fun cited(text: String): List<Int> = CITE.findAll(text).mapNotNull { it.groupValues[1].toIntOrNull() }.distinct().toList()
 
 /** Text of the model. Every [3] becomes a small number that opens the record behind it; new words fade in while it writes. */
-@Composable fun Cited(text: String, modifier: Modifier = Modifier, writing: Boolean = false, style: TextStyle = ty.bodyLarge, open: (Int) -> Unit) {
+@Composable fun Cited(text: String, modifier: Modifier = Modifier, writing: Boolean = false, style: TextStyle = ty.bodyLarge, facts: Map<Int, Record> = emptyMap(), spoken: IntRange? = null, nav: Nav? = null, open: (Int) -> Unit) {
     val order = remember(text) { cited(text) }; val ink = cs.onSurface; val fg = cs.onPrimaryContainer; val bg = cs.primaryContainer; val lines = remember(text, writing) { (if (writing) HALF.replace(text, "") else text).lines().filter { it.isNotBlank() } }
     val marks = order.withIndex().associate { (i, n) -> "$n" to InlineTextContent(Placeholder((if (i > 8) 1.75 else 1.4).em, 1.2.em, PlaceholderVerticalAlign.TextCenter)) {
         val label = stringResource(R.string.record, "${i + 1}"); Box(Modifier.fillMaxSize().padding(horizontal = 1.5.dp).clip(CircleShape).background(bg).clickable(role = Role.Button) { open(n) }.semantics { contentDescription = label }, Alignment.Center) { Text("${i + 1}", style = ty.labelSmall.digits.copy(fontSize = style.fontSize * 0.68f, lineHeight = style.fontSize), color = fg, maxLines = 1) } } }
-    Column(modifier, Arrangement.spacedBy(10.dp)) { lines.forEachIndexed { i, raw -> val bullet = raw.trimStart().firstOrNull() in setOf('•', '-', '*'); val line = if (bullet) raw.trimStart().drop(1).trimStart() else raw
-        val last = writing && i == lines.lastIndex; val t = remember(line, last, ink) { line(line, if (last) 16 else 0, ink) }
-        if (bullet) Row { Box(Modifier.padding(top = 9.dp, end = 11.dp).size(6.dp).background(cs.primary, CircleShape)); Text(t, Modifier.weight(1f), style = style, inlineContent = marks) } else Text(t, style = style, inlineContent = marks) } }
+    val graphs = remember(text, writing, facts) { graphs(lines, writing, facts) }; val shade = cs.primaryContainer
+    var place = 0; val starts = lines.map { l -> text.indexOf(l, place).also { place = maxOf(it, place) } }
+    Column(modifier, Arrangement.spacedBy(10.dp)) { lines.forEachIndexed { i, raw -> key(i) { val bullet = raw.trimStart().firstOrNull() in setOf('•', '-', '*'); val line = if (bullet) raw.trimStart().drop(1).trimStart() else raw
+        val last = writing && i == lines.lastIndex; val lead = raw.length - line.length; val lit = spoken?.let { s -> (maxOf(s.first - starts[i] - lead, 0)..minOf(s.last - starts[i] - lead, line.lastIndex)).takeIf { r -> starts[i] >= 0 && !r.isEmpty() } }; val t = remember(line, last, ink, lit) { line(line, if (last) 16 else 0, ink, lit, shade) }
+        if (bullet) Row { Box(Modifier.padding(top = 9.dp, end = 11.dp).size(6.dp).background(cs.primary, CircleShape)); Text(t, Modifier.weight(1f), style = style, inlineContent = marks) } else Text(t, style = style, inlineContent = marks) }
+        if (nav != null) graphs[i].orEmpty().forEach { n -> key("graph$n") { Graph(facts.getValue(n), nav) } } } }
 }
 /** [fade] says how many of the last characters are still appearing. */
-private fun line(s: String, fade: Int, ink: Color): AnnotatedString = buildAnnotatedString {
-    var at = 0; val end = s.length; fun plain(from: Int, to: Int) { for (k in from until to) { val left = end - k; if (left > fade) append(s[k]) else withStyle(SpanStyle(ink.copy(alpha = (left / (fade + 1f)).coerceIn(0.08f, 1f)))) { append(s[k]) } } }
+private fun line(s: String, fade: Int, ink: Color, lit: IntRange? = null, shade: Color = Color.Transparent): AnnotatedString = buildAnnotatedString {
+    var at = 0; val end = s.length; fun plain(from: Int, to: Int) { for (k in from until to) { val left = end - k; if (lit != null && k in lit) withStyle(SpanStyle(background = shade)) { append(s[k]) } else if (left > fade) append(s[k]) else withStyle(SpanStyle(ink.copy(alpha = (left / (fade + 1f)).coerceIn(0.08f, 1f)))) { append(s[k]) } } }
     CITE.findAll(s).forEach { m -> plain(at, m.range.first); append('\u2009'); appendInlineContent(m.groupValues[1], "[${m.groupValues[1]}]"); at = m.range.last + 1 }; plain(at, end)
 }
 
+private const val GRAPHS = 2
+/** Which records get their curve, and under which line: the first two that have one, as soon as the sentence naming them is finished. */
+private fun graphs(lines: List<String>, writing: Boolean, facts: Map<Int, Record>): Map<Int, List<Int>> { val used = ArrayList<Record>(); val out = HashMap<Int, List<Int>>()
+    lines.forEachIndexed { i, l -> CITE.findAll(l).forEach { m -> val n = m.groupValues[1].toInt(); val r = facts[n] ?: return@forEach; if (used.size >= GRAPHS || !r.drawn || used.any { it.title == r.title && it.who == r.who }) return@forEach
+        if (writing && i == lines.lastIndex && !Regex("[.!?](?:\\s|$)").containsMatchIn(l.substring(m.range.last + 1))) return@forEach; used += r; out[i] = out[i].orEmpty() + n } }
+    return out }
+private val Record.drawn get() = months.count { it.second > 0 } > 1 || dots().size > 1
+private fun Record.dots(): List<Dot> = if (readings.isNotEmpty()) readings.sortedBy { it.at }.map { Dot(Format.zoned(it.at).toLocalDate().toEpochDay(), it.value, second = it.second) } else history.mapNotNull { it.point() }.dots(history.firstOrNull()?.code).first
+/** The curve behind a sentence, inside the answer. It draws itself, and a finger on it reads every value. */
+@Composable fun Graph(r: Record, nav: Nav, modifier: Modifier = Modifier) { val c = LocalContext.current; val on = remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }
+    AnimatedVisibility(on, modifier, enter = expandVertically(Motion.soft()) + fadeIn(tween(320))) { Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), padding = PaddingValues(16.dp)) {
+        @Composable fun head(title: String, value: String, under: @Composable () -> Unit) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(title, style = ty.titleSmall, color = cs.onSurfaceVariant); Text(value, Modifier.padding(vertical = 2.dp), style = ty.headlineSmall.digits); under() }
+            if (r.series != null || r.readings.isNotEmpty() || r.months.isNotEmpty()) RoundButton(R.drawable.ic_arrow_up_right, stringResource(R.string.open_200e, r.title), tint = cs.primary) { nav.open(r) } }
+        if (r.months.isNotEmpty()) { val bars = remember(r) { r.months.map { (d, v) -> Bar(d.month.getDisplayName(java.time.format.TextStyle.SHORT, Format.locale(c)), v / 100.0, Money.format(v, r.currency)) } }; var at by remember(r) { mutableIntStateOf(bars.lastIndex) }; val i = at.coerceIn(bars.indices)
+            head(r.title, bars[i].shown) { Text(Format.month(c, r.months[i].first), style = ty.bodySmall, color = cs.onSurfaceVariant) }; Columns(bars, i, Modifier.padding(top = 14.dp), 132.dp) { at = it } }
+        else { val dots = remember(r) { r.dots() }; var at by remember(r) { mutableIntStateOf(dots.lastIndex) }; val d = dots[at.coerceIn(dots.indices)]; val unit = if (r.readings.isNotEmpty()) r.readings[0].unit else Units.shown(r.history.firstOrNull()?.unit)
+            head(r.title, "${Format.number(d.value)}${d.second?.let { "/" + Format.number(it) }.orEmpty()} $unit".trim()) { Row(verticalAlignment = Alignment.CenterVertically) { if (d.status != RangeStatus.UNKNOWN) { Icon(d.status.icon, text(d.status.res), tint = d.status.colors().first, size = 16.dp); Spacer(Modifier.width(6.dp)) }; Text(Format.long(c, d.day), style = ty.bodySmall, color = cs.onSurfaceVariant) } }
+            TrendChart(dots, unit, Modifier.padding(top = 12.dp), 176.dp, at, "${r.title}, " + pluralStringResource(R.plurals.values, dots.size, dots.size)) { at = it } } } }
+}
 /** What the model is doing, in words that change softly. */
 @Composable fun Working(words: String, modifier: Modifier = Modifier, seconds: Int = 0) = Row(modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     Orb(30.dp, busy = true)
@@ -116,7 +142,7 @@ private fun line(s: String, fade: Int, ink: Color): AnnotatedString = buildAnnot
 @Composable fun words(p: Phase, records: Int): String = when (p) { Phase.LOOKING -> stringResource(R.string.looking_through_the_records); Phase.THINKING -> if (records == 0) stringResource(R.string.thinking) else pluralStringResource(R.plurals.reading_records, records, records); Phase.WRITING -> stringResource(R.string.writing_2dab); Phase.CHECKING -> stringResource(R.string.correcting_a_sentence_against_the_records); Phase.DONE -> stringResource(R.string.done) }
 
 /** Where a record can be looked at: its trend, or the page it was printed on. */
-fun Nav.open(r: Record) { if (r.series != null && r.who != null) go(Test(r.who, r.series)) else if (r.document != null) go(Viewer(r.document, r.page)) else if (r.who != null) go(PersonView(r.who)) }
+fun Nav.open(r: Record) { if (r.series != null && r.who != null) go(Test(r.who, r.series)) else if (r.readings.isNotEmpty() && r.who != null) go(Measures(r.who, r.readings[0].kind.name, r.readings[0].name)) else if (r.months.isNotEmpty()) go(Expenses) else if (r.document != null) go(Viewer(r.document, r.page)) else if (r.who != null) go(PersonView(r.who)) }
 
 /** The records behind an answer, side by side and numbered like the marks in the text. */
 @Composable fun Sources(text: String, facts: Map<Int, Record>, nav: Nav, modifier: Modifier = Modifier) { val list = cited(text).mapNotNull { n -> facts[n] }; if (list.isEmpty()) return
@@ -138,8 +164,8 @@ fun Nav.open(r: Record) { if (r.series != null && r.who != null) go(Test(r.who, 
 /** A text the model wrote about something, with a way to have it written anew. [live] is there while it writes. */
 @Composable fun MindPanel(title: String, text: String, live: Reply?, brain: String, nav: Nav, modifier: Modifier = Modifier, stale: Boolean = false, again: (() -> Unit)? = null) = Panel(modifier.fillMaxWidth().animateContentSize(Motion.soft())) {
     val busy = live != null && live.phase != Phase.DONE; val shown = live?.text?.ifBlank { null } ?: if (busy) "" else text
-    Row(verticalAlignment = Alignment.CenterVertically) { if (busy) Working(words(live.phase, live.facts.size)) else { Orb(26.dp, moving = false); Text(title, Modifier.weight(1f).padding(start = 12.dp), style = ty.titleMedium); if (again != null && !stale) RoundButton(R.drawable.ic_refresh, stringResource(R.string.write_it_again), Modifier.offset(x = 10.dp), tint = cs.onSurfaceVariant, onClick = again) } }
-    if (shown.isNotBlank()) Cited(shown, Modifier.padding(top = 12.dp), busy, open = { n -> live?.facts?.get(n)?.let(nav::open) })
+    Row(verticalAlignment = Alignment.CenterVertically) { if (busy) Working(words(live.phase, live.facts.size)) else { Orb(26.dp, moving = false); Text(title, Modifier.weight(1f).padding(start = 12.dp), style = ty.titleMedium); if (shown.isNotBlank()) ReadButton("panel$title", shown, Modifier.offset(x = if (again != null && !stale) 14.dp else 10.dp)); if (again != null && !stale) RoundButton(R.drawable.ic_refresh, stringResource(R.string.write_it_again), Modifier.offset(x = 10.dp), tint = cs.onSurfaceVariant, onClick = again) } }
+    if (shown.isNotBlank()) Cited(shown, Modifier.padding(top = 12.dp), busy, spoken = readRange("panel$title"), open = { n -> live?.facts?.get(n)?.let(nav::open) })
     if (!busy && shown.isNotBlank()) { if (live != null) Sources(live.text, live.facts, nav, Modifier.padding(top = 16.dp)); Written(live?.brain ?: brain, Modifier.padding(top = 14.dp), live?.seconds ?: 0, live?.left ?: 0) }
     if (!busy && stale && again != null) { Text(if (shown.isBlank()) stringResource(R.string.written_from_confirmed_records_only_with_the) else stringResource(R.string.the_records_have_changed_since_this_was_writ), Modifier.padding(top = 10.dp), cs.onSurfaceVariant, style = ty.bodyMedium); SoftButton(if (shown.isBlank()) stringResource(R.string.write_it) else stringResource(R.string.write_it_again), Modifier.padding(top = 12.dp), R.drawable.ic_spark, onClick = again) }
 }

@@ -29,6 +29,7 @@ class ToolsReceiver : BroadcastReceiver() {
         "layouts" -> layouts(context, intent.getStringExtra("only"), intent.getStringExtra("kinds") ?: "text,ocr,photo"); "fill" -> fill(context); "search" -> search(context)
         "bridge" -> { ai.roomy = true; ai.pretend(io.github.arnavdugad.healthvault.ai.Brain.QUICK, Bridge::open); say("the model answers from the computer") }; "noai" -> { ai.roomy = true; ai.pretend(null, null); settings.update { it.copy(aiOffer = true) } }
         "ask" -> { val p = Parts.of(context); p.mind.trace = { say("   " + it) }; intent.getStringExtra("q").orEmpty().split('|').forEach { q -> if (intent.hasExtra("records")) p.librarian.forQuestion(q, p.ai.room).sources.forEach { say("   [${it.n}] ${it.text}") }; val r = p.mind.ask(q, emptyList()).last(); say("### $q  (${r.seconds} s, ${r.left} left out)"); r.text.lines().forEach { say(it) }; say("next ${r.next}") }; say("asked") }
+        "hear" -> Parts.of(context).voice.ears = FakeEars(intent.getStringExtra("q").orEmpty().split('|').filter { it.isNotBlank() })
         "light" -> settings.update { it.copy(theme = ThemeMode.LIGHT) }; "dark" -> settings.update { it.copy(theme = ThemeMode.DARK) }
     } } catch (e: Throwable) { say("failed: $e"); e.stackTraceToString().lines().take(40).forEach { say(it) } } } }
 

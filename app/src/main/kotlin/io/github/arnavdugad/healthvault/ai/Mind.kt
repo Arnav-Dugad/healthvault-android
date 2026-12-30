@@ -98,7 +98,8 @@ class Mind @Inject constructor(
 
     // ---- answers and summaries ---------------------------------------------------------------------------------------
 
-    fun ask(question: String, earlier: List<Pair<String, String>>): Flow<Reply> = channelFlow { send(Reply(Phase.LOOKING)); val d = librarian.forQuestion(listOfNotNull(question, earlier.lastOrNull()?.first?.takeIf { question.length < 60 }).joinToString(" "), ai.room); write(Prompts.ANSWER, d, "QUESTION: " + question.take(400), earlier, 0.25, settings.now().aiThink, question) { send(it) } }
+    /** With [aloud], the answer is meant for the ear: a few plain sentences, without a list. */
+    fun ask(question: String, earlier: List<Pair<String, String>>, aloud: Boolean = false): Flow<Reply> = channelFlow { send(Reply(Phase.LOOKING)); val d = librarian.forQuestion(listOfNotNull(question, earlier.lastOrNull()?.first?.takeIf { question.length < 60 }).joinToString(" "), ai.room); write(Prompts.ANSWER, d, "QUESTION: " + question.take(400) + if (aloud) "\nThe answer will be read aloud. Write two to four short sentences, no list. Keep the record numbers." else "", earlier, 0.25, settings.now().aiThink && !aloud, question) { send(it) } }
 
     /** Writes, checks and, where a sentence does not agree with the records, lets the model write once more. */
     private suspend fun write(system: String, d: Dossier, task: String, earlier: List<Pair<String, String>>, warmth: Double, think: Boolean, question: String = "", emit: suspend (Reply) -> Unit): Reply {
@@ -119,7 +120,7 @@ class Mind @Inject constructor(
     fun overview(p: Profile, key: String): Flow<Reply> = channelFlow { val r = write(Prompts.PERSON, librarian.forPerson(p, ai.room), "Write the overview.", emptyList(), 0.2, false) { send(it) }; if (r.text.isNotBlank()) profiles.brief(p.id, Brief(plain(r.text), key, System.currentTimeMillis(), r.brain)) }
 
     /** Questions for a doctor. The user picks; nothing is added by itself. */
-    suspend fun questions(p: Profile, visit: Appointment, doctor: Doctor?): List<String> { val d = librarian.forPerson(p, ai.room); val task = "VISIT: ${visit.title}${doctor?.let { ", ${it.name} ${it.specialty}" }.orEmpty()}\nAlready noted: ${visit.questions.joinToString("; ") { it.text }.ifBlank { "nothing" }}\n" + (if (p.relation == Relation.SELF) "The patient asks. Write \"my\" and \"I\"." else "A relative asks. Call the patient \"${p.name.substringBefore(' ')}\" or he, she, never \"my\" or \"I\".") + " Write the questions."
+    suspend fun questions(p: Profile, visit: Appointment?, doctor: Doctor?, report: Document? = null): List<String> { val d = if (report != null) librarian.forReport(report, ai.room) else librarian.forPerson(p, ai.room); val task = "VISIT: ${visit?.title ?: "to talk about this report"}${doctor?.let { ", ${it.name} ${it.specialty}" }.orEmpty()}\nAlready noted: ${visit?.questions.orEmpty().joinToString("; ") { it.text }.ifBlank { "nothing" }}\n" + (if (p.relation == Relation.SELF) "The patient asks. Write \"my\" and \"I\"." else "A relative asks. Call the patient \"${p.name.substringBefore(' ')}\" or he, she, never \"my\" or \"I\".") + " Write the questions."
         val out = ai.talk(Prompts.QUESTIONS, warmth = 0.3, max = 500) { say(Prompts.ask(d.sources, task, about = d.about)) }
         return AnswerCheck.clean(out).lines().map { plain(it).trim(' ', '-', '•', '*').replace(Regex("^\\d+[.)]\\s*"), "") }.filter { it.endsWith("?") && it.length in 15..260 && AnswerCheck.check(it, d.sources, d.about).left.isEmpty() }.distinct().take(6) }
 

@@ -13,6 +13,10 @@ What is protected: medical records, who they belong to, and the fact that a cert
 | The AI invents something | Numbers and range words must agree with the cited record; sentences that fail are removed; results it reads must be printed on the page and be confirmed | A wrong connection between two true facts. Answers show their sources for this reason |
 | Backup file falls into wrong hands | AES-256-GCM, slow key derivation, weak passwords refused | A password that can be guessed |
 | Damaged or altered backup | Every chunk is authenticated; checked before restoring; restored in one transaction | |
+| Someone in the same Wi-Fi listens to a sync or changes it | Fresh keys for each connection, bound to the secret in the code; every message is authenticated | They see that two phones talk |
+| A stranger connects during a sync | Without the secret nothing is sent to them. The phone that shows the code asks before it shares | Someone who photographs the code and answers first, if the user then agrees |
+| A false code sends records elsewhere | Only addresses inside a home network are accepted | A hostile device in the same network whose code you scan |
+| Speech is listened to elsewhere | Only offline recognition and voices; no recording is kept | The speech service of the phone itself, and people in the room |
 | False update | HTTPS, checksum, same signing key, higher version | Theft of the signing key |
 | A wrong value is trusted | Results must be confirmed beside the picture of their line; doubtful readings are marked | The user confirms without looking |
 | A record is filed for the wrong person | The app suggests, the user confirms; the person can be changed later | The user confirms without looking |

@@ -44,7 +44,7 @@ object AnswerCheck {
     private fun bare(s: String) = CITE.replace(s, "").filter(Char::isLetterOrDigit).lowercase()
 
     fun check(answer: String, sources: List<Source>, question: String = ""): Checked {
-        val by = sources.associateBy { it.n }; val known = numbers(sources.joinToString("\n") { it.text }); val asked = numbers(question); val left = ArrayList<Pair<String, Problem>>(); val next = ArrayList<String>(); val lines = ArrayList<String>()
+        val by = sources.associateBy { it.n }; val known = numbers(sources.joinToString("\n") { it.text }); val asked = numbers(question); val left = ArrayList<Pair<String, Problem>>(); val next = ArrayList<String>(); val lines = ArrayList<String>(); val told = ArrayList<List<Source>>()
         val put = WORDS.findAll(question.lowercase()).map { it.value }.toSet(); fun again(s: String) = WORDS.findAll(s.lowercase()).map { it.value }.filter { it.length > 3 && it !in setOf("what", "when", "which", "does", "were", "that", "this") }.toList().let { w -> w.isNotEmpty() && w.all { it in put } }
         fun ideas(s: String) { next += s.split('|', '?').map { it.trim(' ', '-', '"', '.') }.filter { it.length in 8..110 && !OFFER.containsMatchIn(it) && !TARGET.containsMatchIn(it) && !again(it) }.map { "$it?" } }
         for (whole in clean(answer).lines().filterNot { ECHO.containsMatchIn(it) }) {
@@ -53,7 +53,7 @@ object AnswerCheck {
                 // Sometimes the questions hang on the last sentence, without their word in front.
                 val raw = TAIL.find(whole)?.let { m -> ideas(m.value); whole.substring(0, m.range.first) } ?: whole
                 val lead = Regex("^\\s*(?:[-•*]|\\d+[.)])\\s+").find(raw)?.value.orEmpty(); val body = raw.substring(lead.length); if (body.isBlank()) { lines += ""; return@run }
-                val keep = Sentences.of(body).filterNot(SORRY::containsMatchIn).map { source(it, sources, body) }.map { if (CITE.containsMatchIn(it)) TARGET.replace(it, "$1") else it }.filter { s -> val p = problem(s, by, known, asked); if (p != null) left += s to p; p == null }.joinToString(" ") { cite(it, by) }
+                val keep = Sentences.of(body).filterNot(SORRY::containsMatchIn).map { source(it, sources, body) }.map { if (CITE.containsMatchIn(it)) TARGET.replace(it, "$1") else it }.filter { s -> val p = problem(s, by, known, asked) ?: Problem.STATUS.takeIf { !agrees(s, told, sources) }; cited(s, by).let { if (it.isNotEmpty()) told += it }; if (p != null) left += s to p; p == null }.joinToString(" ") { cite(it, by) }
                 val bare = bare(keep); if (keep.isNotBlank() && (lead.isEmpty() || lines.none { bare(it) == bare })) lines += (if (lead.isEmpty()) "" else "• ") + keep
             }
         }
@@ -120,6 +120,28 @@ object AnswerCheck {
             val ranged = named.filter { it.status != null && it.status != RangeStatus.UNKNOWN }.flatMap { numbers(it.text) }.toSet(); val loose = named.filter { it.status == null || it.status == RangeStatus.UNKNOWN }.flatMap { numbers(it.text) }.toSet(); if (ranged.isNotEmpty() && NUMBER.findAll(CITE.replace(c, " ")).map { Evidence.norm(it.value) }.any { !small(it) && it in loose && it !in ranged }) return Problem.STATUS
             for (r in CITE.findAll(c).flatMap { m -> m.groupValues[1].split(',', ';').mapNotNull { by[it.trim().toIntOrNull()] } }) { val st = when (r.status) { null, RangeStatus.UNKNOWN -> continue; RangeStatus.DIFFERS -> RangeStatus.ABOVE; else -> r.status }; if (st !in claims && (r.before.none { it in claims } || !PAST.containsMatchIn(c)) && !(r.status == RangeStatus.DIFFERS && RangeStatus.WITHIN !in claims)) return Problem.STATUS } }
         return null
+    }
+    private fun cited(s: String, by: Map<Int, Source>) = CITE.findAll(s).flatMap { m -> m.groupValues[1].split(',', ';').mapNotNull { by[it.trim().toIntOrNull()] } }.distinct().toList()
+
+    private val SOME = Regex("\\b(?:some|several|(?:a )?few|most|many|not all|one|two|three|four|five|\\d+)\\b", RegexOption.IGNORE_CASE); private val NONE = Regex("\\b(?:none|neither|no (?:other )?(?:results?|values?|tests?|levels?))\\b", RegexOption.IGNORE_CASE)
+    private val REST = Regex("\\b(?:others?|the rest|remaining|everything else)\\b", RegexOption.IGNORE_CASE); private val BOTH = Regex("\\b(?:both|neither)\\b", RegexOption.IGNORE_CASE)
+    private val THESE = Regex("^\\W*(?:and |so |overall,? )?(?:it|this|that|these|those|they)\\b|\\b(?:all|none|each|every one) of (?:them|these|those|which)\\b|\\bthey (?:are|were|both|all)\\b", RegexOption.IGNORE_CASE); private val ALL = Regex("\\b(?:all|every|everything|none|no (?:results?|values?|tests?|levels?))\\b", RegexOption.IGNORE_CASE)
+    /**
+     * "Both of these are within the range" names no record, so nothing else would check it. Such a sentence speaks about what was [told] just before,
+     * about all records, or about those not mentioned yet, and has to be true for them.
+     */
+    private fun agrees(s: String, told: List<List<Source>>, sources: List<Source>): Boolean {
+        if (s.trimEnd().let { it.endsWith("?") || it.endsWith(":") }) return true
+        for (c in NAMES.replace(s, "it").split(CLAUSE)) {
+            if (CITE.containsMatchIn(c)) continue
+            val claims = buildSet { if (WITHIN.containsMatchIn(c)) add(RangeStatus.WITHIN); val out = WITHIN.replace(c, " "); if (ABOVE.containsMatchIn(out)) add(RangeStatus.ABOVE); if (BELOW.containsMatchIn(out)) add(RangeStatus.BELOW) }; if (claims.isEmpty()) continue
+            val about = when { BOTH.containsMatchIn(c) -> told.flatten().asReversed().distinct().take(2); THESE.containsMatchIn(c) -> told.lastOrNull().orEmpty(); SOME.containsMatchIn(c) -> continue; REST.containsMatchIn(c) -> sources - told.flatten().toSet(); ALL.containsMatchIn(c) -> sources; else -> continue }.filter { it.status != null && it.status != RangeStatus.UNKNOWN }
+            // With nothing to hold it against, it stays a claim out of nowhere.
+            if (about.isEmpty()) return false
+            fun fits(r: Source) = r.status in claims || r.status == RangeStatus.DIFFERS && RangeStatus.WITHIN !in claims || PAST.containsMatchIn(c) && r.before.any { it in claims }
+            if (if (NONE.containsMatchIn(c)) about.any(::fits) else !about.all(::fits)) return false
+        }
+        return true
     }
     private fun bareNames(s: String, refs: List<Source>): String { var t = s; refs.forEach { r -> if (r.title.length > 3) t = t.replace(r.title, "it", ignoreCase = true) }; return NAMES.replace(t, "it") }
     private val NUM = Regex("\\d+(?:[.,]\\d+)*")

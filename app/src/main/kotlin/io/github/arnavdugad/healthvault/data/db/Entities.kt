@@ -158,6 +158,10 @@ data class HealthEvent(@PrimaryKey val id: String = newId(), val profileId: Stri
 @Entity(tableName = "emergency", foreignKeys = [ForeignKey(Profile::class, ["id"], ["profileId"], onDelete = ForeignKey.CASCADE)])
 data class EmergencyCard(@PrimaryKey val profileId: String, val showName: Boolean = false, val showBirth: Boolean = false, val showBlood: Boolean = false, val factIds: List<String> = emptyList(), val medicationIds: List<String> = emptyList(), val contactIds: List<String> = emptyList(), val instructions: String = "", val instructionsBy: String = "", val updatedAt: Long = now())
 
+/** Remembers that something was deleted on this phone, so that a sync with another phone does not bring it back. Written by triggers, see [HealthDb.TRIGGERS]. */
+@Entity(tableName = "gone")
+data class Gone(@PrimaryKey val id: String, val at: Long)
+
 @Fts4(tokenizer = FtsOptions.TOKENIZER_UNICODE61, notIndexed = ["type", "refId", "profileId", "day", "extra"])
 @Entity(tableName = "search")
 data class SearchRow(val type: RecordType, val refId: String, val profileId: String?, val day: Long?, val title: String, val body: String, val extra: String = "")

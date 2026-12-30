@@ -26,7 +26,7 @@ object AppModule {
         return Room.databaseBuilder(context, HealthDb::class.java, Keys.DB_NAME)
             .openHelperFactory(SupportOpenHelperFactory(keys.database(), null, true))
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
-            .addMigrations(*HealthDb.MIGRATIONS).build()
+            .addMigrations(*HealthDb.MIGRATIONS).addCallback(HealthDb.MARKS).build()
     }
     @Provides fun profiles(db: HealthDb) = db.profiles()
     @Provides fun documents(db: HealthDb) = db.documents()

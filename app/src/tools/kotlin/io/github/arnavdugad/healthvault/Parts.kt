@@ -12,6 +12,7 @@ import io.github.arnavdugad.healthvault.data.Settings
 import io.github.arnavdugad.healthvault.data.backup.Backup
 import io.github.arnavdugad.healthvault.data.db.HealthDb
 import io.github.arnavdugad.healthvault.data.repo.*
+import io.github.arnavdugad.healthvault.data.sync.Sync
 import io.github.arnavdugad.healthvault.data.vault.FileVault
 import io.github.arnavdugad.healthvault.demo.SampleFamily
 import io.github.arnavdugad.healthvault.export.Exporter
@@ -23,6 +24,6 @@ import io.github.arnavdugad.healthvault.security.Keys
 @EntryPoint @InstallIn(SingletonComponent::class)
 interface Parts {
     val db: HealthDb; val people: People; val documents: Documents; val labs: Labs; val care: Care; val finance: Finance; val search: Search; val backup: Backup; val vault: FileVault; val keys: Keys; val lock: AppLock
-    val settings: Settings; val mind: Mind; val ai: LocalAi; val librarian: Librarian; val exporter: Exporter; val reminders: Reminders; val sample: SampleFamily; val personEraser: PersonEraser
+    val settings: Settings; val mind: Mind; val ai: LocalAi; val librarian: Librarian; val exporter: Exporter; val reminders: Reminders; val sample: SampleFamily; val personEraser: PersonEraser; val sync: Sync; val voice: io.github.arnavdugad.healthvault.voice.Voice
     companion object { fun of(c: Context): Parts = EntryPointAccessors.fromApplication(c.applicationContext, Parts::class.java) }
 }

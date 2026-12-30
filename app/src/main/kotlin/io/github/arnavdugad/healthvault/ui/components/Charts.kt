@@ -2,6 +2,7 @@ package io.github.arnavdugad.healthvault.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -58,7 +59,7 @@ import kotlin.math.pow
  * an upward or a downward triangle outside it, so the meaning does not hang on the colour.
  */
 @Composable
-fun RangeRail(value: Double?, range: RefRange?, status: RangeStatus, modifier: Modifier = Modifier, before: Double? = null, height: Dp = 26.dp) {
+fun RangeRail(value: Double?, range: RefRange?, status: RangeStatus, modifier: Modifier = Modifier, before: Double? = null, height: Dp = 26.dp, /** Lets the marker start where the value was before. */ travel: Boolean = false, go: Boolean = true) {
     if (value == null || range == null || !range.hasBounds) return
     val lo = range.low; val hi = range.high
     // The band takes the middle half of the rail. With one bound only, it runs to that side's end.
@@ -66,9 +67,9 @@ fun RangeRail(value: Double?, range: RefRange?, status: RangeStatus, modifier: M
         lo != null && hi != null && hi > lo -> (lo - (hi - lo) * 0.5) to (hi + (hi - lo) * 0.5)
         hi != null -> 0.0 to hi * 1.55
         else -> lo!! * 0.35 to lo * 1.9
-    }
+    }.let { (a, b) -> if (!travel || before == null) a to b else { val far = (b - a) * 0.06; minOf(a, minOf(value, before) - far) to maxOf(b, maxOf(value, before) + far) } }
     fun at(v: Double) = ((v - a) / (b - a)).toFloat().coerceIn(0.018f, 0.982f)
-    val target = at(value); val x = remember { Animatable(0.5f) }; LaunchedEffect(target) { x.animateTo(target, Motion.soft()) }
+    val target = at(value); val x = remember { Animatable(if (travel && before != null) at(before) else 0.5f) }; LaunchedEffect(target, go) { if (go) x.animateTo(target, if (travel) tween(1100, 350, androidx.compose.animation.core.FastOutSlowInEasing) else Motion.soft()) }
     val color = status.colors().first; val band = meaning.within.copy(alpha = if (meaning.dark) 0.34f else 0.22f); val rail = cs.surfaceContainerHighest; val edge = meaning.within.copy(alpha = 0.75f); val hole = cs.surfaceContainer; val ghost = cs.outline
     val l = lo?.let(::at) ?: 0f; val h = hi?.let(::at) ?: 1f
     Canvas(modifier.fillMaxWidth().height(height)) {
@@ -175,6 +176,19 @@ data class Bar(val label: String, val value: Double, val shown: String, val part
 }
 private fun Modifier.selectableBar(on: Boolean, text: String, click: () -> Unit) = selectable(on, onClick = click).semantics { contentDescription = text }
 
+/**
+ * Every result of a report as one mark in a round field: those within their range in the middle, the others around them. It unfolds
+ * once and then breathes. Shape and colour say the same.
+ */
+@Composable fun Bloom(all: List<RangeStatus>, modifier: Modifier = Modifier) {
+    if (all.isEmpty()) return
+    val l = remember(all) { all.sortedBy { when (it) { RangeStatus.WITHIN -> 0; RangeStatus.UNKNOWN -> 1; else -> 2 } } }; val open = remember { Animatable(0f) }; LaunchedEffect(l) { open.animateTo(1f, tween(1500, 150, androidx.compose.animation.core.FastOutSlowInEasing)) }
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "bloom"); val turn by t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(90_000, easing = androidx.compose.animation.core.LinearEasing)), label = "turn"); val breath by t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(3800), androidx.compose.animation.core.RepeatMode.Reverse), label = "breath")
+    val colors = l.map { it.colors().first }; val hole = cs.surfaceContainer.copy(alpha = 0f); val ring = cs.outlineVariant
+    Canvas(modifier) { val n = l.size; val big = size.minDimension / 2; val step = big * 0.86f / kotlin.math.sqrt(n + 0.5f); val r = (step * 0.42f).coerceIn(3.dp.toPx(), 13.dp.toPx())
+        val inner = l.count { it == RangeStatus.WITHIN || it == RangeStatus.UNKNOWN }; if (inner in 1 until n) drawCircle(ring, step * kotlin.math.sqrt(inner.toFloat()) + r * 0.2f, style = Stroke(1.25.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 6.dp.toPx()))), alpha = open.value)
+        l.forEachIndexed { i, s -> val k = ((open.value * (n + 8) - i) / 8f).coerceIn(0f, 1f); if (k > 0) { val a = i * 2.39996f + turn * 6.28318f; val d = step * kotlin.math.sqrt(i + 0.5f) * (0.35f + 0.65f * k) * (0.985f + 0.03f * breath); marker(center + Offset(kotlin.math.cos(a) * d, kotlin.math.sin(a) * d), s, colors[i], hole, r * k) } } }
+}
 /** Shares of a whole, longest first. */
 @Composable fun Shares(rows: List<Triple<String, Double, String>>, colors: List<Color>, modifier: Modifier = Modifier) {
     val sum = rows.sumOf { it.second }.takeIf { it > 0 } ?: return; var on by remember { mutableStateOf(false) }; LaunchedEffect(Unit) { on = true }

@@ -6,7 +6,8 @@ Read `DEVELOPMENT_PROGRESS.md` first, and update it when you finish something.
 
 - Commit real medical data, in any form: files, names, values, screenshots or test cases. Use invented data only.
 - Commit keys, passwords or `keystore.properties`. The release key is outside the repository.
-- Send anything from the records to a network, or log it.
+- Send anything from the records to a network, or log it. The one exception is a sync the user starts on two phones, which goes through `Link` and only to addresses inside a home network.
+- Use a speech recogniser or a voice that needs a network, or fall back to one without saying so.
 - Add analytics, ads, paid services, accounts or crash reporting.
 - Show a value, range or chart point that the user has not confirmed. Never invent a range.
 - Write text that diagnoses, prescribes or recommends treatment.
@@ -20,9 +21,11 @@ Read `DEVELOPMENT_PROGRESS.md` first, and update it when you finish something.
 - In the interface the AI is called "Arnav AI". The model behind it is named where the user chooses it and under licences.
 - `minSdk` is 34. Do not add code for older versions.
 - Logic without Android goes into `:core`, with a test.
-- Write texts as `tr("Text %s", x)`, `ctx.tr("…")`, `trn("%d day", "%d days", n)`, then run `python tools/strings.py`. It fills `strings.xml` and rewrites the calls.
+- Write texts as `tr("Text %s", x)`, `ctx.tr("…")`, `trn("%d day", "%d days", n)`, then run `python tools/strings.py`. It fills `strings.xml` and rewrites the calls. A percent sign goes into the argument, never next to a placeholder.
 - Screens use the components in `ui/components` (`Screen`, `Group`, `Item`, `Panel`, `Note`, `Sheet`). A row with a value on the right uses `Beside`, so it survives large print.
 - Errors inside a sheet are shown in the sheet, because it covers the message line.
+- A list that syncs needs `updatedAt` set on every save and a deletion mark in `HealthDb.TRIGGERS`. What two phones do with a record is decided in `SyncRules`, with a test.
+- Animations that never end use the infinite-transition API. Others make the device tests wait for ever.
 - Sums, counts and trends are worked out in `Librarian` and handed to the model as text. It is not asked to calculate.
 - Colour never carries meaning alone. Touch targets are at least 48 dp and have a name.
 

@@ -68,7 +68,7 @@ class People @Inject constructor(private val dao: ProfileDao, private val settin
     val contacts: Flow<List<EmergencyContact>> = combine(dao.contacts(), now) { f, a -> f.filter { it.profileId in a.visibleIds } }
     suspend fun save(f: Fact) { dao.save(f.copy(updatedAt = System.currentTimeMillis())); index.fact(f) }
     suspend fun delete(f: Fact) { dao.delete(f); index.remove(f.id) }
-    suspend fun save(c: EmergencyContact) = dao.save(c)
+    suspend fun save(c: EmergencyContact) = dao.save(c.copy(updatedAt = System.currentTimeMillis()))
     suspend fun delete(c: EmergencyContact) = dao.delete(c)
     fun emergency(id: String) = dao.emergency(id)
     suspend fun save(c: EmergencyCard) = dao.save(c.copy(updatedAt = System.currentTimeMillis()))

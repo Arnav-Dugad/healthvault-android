@@ -194,11 +194,13 @@ class Exporter @Inject constructor(@ApplicationContext private val app: Context,
 
     /** Plain text, readable by any phone without a network. It holds the lines of the card and nothing else. */
     fun qr(lines: List<Pair<String, String>>, size: Int, dark: Int = 0xFF14211F.toInt(), light: Int = 0xFFFFFFFF.toInt()): Bitmap? = runCatching {
-        val text = "EMERGENCY\n" + lines.joinToString("\n") { "${it.first}: ${it.second}" }
+        code("EMERGENCY\n" + lines.joinToString("\n") { "${it.first}: ${it.second}" }, size, dark, light)
+    }.getOrNull()
+    fun code(text: String, size: Int, dark: Int = 0xFF14211F.toInt(), light: Int = 0xFFFFFFFF.toInt()): Bitmap {
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.CHARACTER_SET to "UTF-8", EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 1))
         val k = (size / m.width).coerceAtLeast(1); val px = IntArray(m.width * k * m.height * k) { i -> val x = i % (m.width * k) / k; val y = i / (m.width * k) / k; if (m[x, y]) dark else light }
-        Bitmap.createBitmap(px, m.width * k, m.height * k, Bitmap.Config.ARGB_8888)
-    }.getOrNull()
+        return Bitmap.createBitmap(px, m.width * k, m.height * k, Bitmap.Config.ARGB_8888)
+    }
 
     private fun drawCard(canvas: Canvas, w: Float, h: Float, lines: List<Pair<String, String>>, withQr: Boolean) {
         val font = context.resources.getFont(R.font.anek_latin); val u = w / 1000f

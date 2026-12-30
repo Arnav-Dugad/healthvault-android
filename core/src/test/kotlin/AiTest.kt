@@ -118,6 +118,22 @@ class GroundingTest {
     @Test fun `a lab report is not summed up before it is confirmed`() { val p = listOf(PageLayout(600f, 800f, listOf(Word("Platelets", 10f, 10f, 60f, 20f), Word("265", 80f, 10f, 100f, 20f)))); val i = InsightReader.parse("KIND|LAB\nTITLE|Health check\nSUMMARY|Platelets are low.\nFINDING|Platelets 265\nEND", p, false, LocalDate.of(2026, 12, 30)); assertEquals("", i.summary); assertTrue(i.findings.isEmpty()); assertEquals("Health check", i.title) }
 }
 
+/** "Both", "these" and "all the others" name no record. They are held against the ones just spoken of. */
+class PronounTest {
+    private val src = listOf(Source(1, "Vitamin D: 26.5 ng/mL on 16 Nov 2026 (range 30 – 100; BELOW range); before: 19.8 on 16 May 2026", "Vitamin D", RangeStatus.BELOW, setOf(RangeStatus.BELOW)), Source(2, "Hemoglobin: 12.3 g/dL on 16 Nov 2026 (range 12 – 15; within range); before: 11.9 on 16 May 2026", "Hemoglobin", RangeStatus.WITHIN, setOf(RangeStatus.BELOW)),
+        Source(3, "TSH: 3.90 on 16 Nov 2026 (range 0.35 – 4.94; within range)", "TSH", RangeStatus.WITHIN), Source(4, "Metformin 500 mg, 2 times a day", "Metformin"))
+    private val told = "Vitamin D went up from 19.8 to 26.5 [1]. Hemoglobin rose from 11.9 to 12.3 [2]. "
+    private fun left(s: String) = AnswerCheck.check(s, src).left.map { it.second }
+    private fun bad(s: String) = assertEquals(s, listOf(Problem.STATUS), left(s)); private fun ok(s: String) = assertEquals(s, emptyList<Problem>(), left(s))
+
+    @Test fun `both is only true when it is true for both`() { bad(told + "Both of these values are within their normal limits."); bad(told + "They both are normal."); ok("Hemoglobin is 12.3 [2]. TSH is 3.90 [3]. Both of these values are within their normal limits.") }
+    @Test fun `it speaks about the sentence before`() { bad("Vitamin D is 26.5 now [1]. It is within the range."); ok("Vitamin D is 26.5 now [1]. It is still below the range."); ok(told + "This is within the range."); bad(told + "This is below the range.") }
+    @Test fun `the others are those not named yet`() { ok("Vitamin D is 26.5, below the range [1]. All other results are within the range."); bad("Hemoglobin is 12.3 [2]. All other results are within the range.") }
+    @Test fun `everything means everything`() { bad("Everything is normal."); bad("All results are within the range."); bad("None of the results are below the range."); ok("None of the results are above the range.") }
+    @Test fun `the past is not the present`() { ok(told + "Both were below the range before."); bad(told + "Both are below the range now.") }
+    @Test fun `a claim about nothing is not kept`() { bad("They are within the range."); ok("These are below the range:\n- Vitamin D 26.5 ng/mL [1]"); ok("Most results are within the range.") }
+}
+
 class RxPlanTest {
     private fun t(p: String) = RxPlan.times(p).map { it.minute / 60 to it.amount }
     @Test fun `dose patterns become times of day`() { assertEquals(listOf(8 to 1.0, 21 to 1.0), t("1-0-1")); assertEquals(listOf(8 to 0.5, 14 to 1.0, 21 to 2.0), t("1/2 - 1 - 2")); assertEquals(listOf(21 to 1.0), t("0-0-1")); assertEquals(4, t("1-1-1-1").size) }

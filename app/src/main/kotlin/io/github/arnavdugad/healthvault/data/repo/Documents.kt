@@ -156,7 +156,7 @@ class Documents @Inject constructor(
     suspend fun suggest(id: String): DocSuggestion = layouts(id).let { l -> withContext(Dispatchers.Default) { DocReader.read(l) } }
 
     suspend fun save(d: Document) { dao.save(d.copy(updatedAt = System.currentTimeMillis())); index.document(d, dao.pageList(d.id)) }
-    suspend fun saveText(p: Page, text: String) { dao.savePages(listOf(p.copy(text = text, edited = true))); dao.get(p.documentId)?.let { index.document(it, dao.pageList(it.id)) } }
+    suspend fun saveText(p: Page, text: String) { dao.savePages(listOf(p.copy(text = text, edited = true))); dao.get(p.documentId)?.let { save(it) } }
 
     suspend fun delete(id: String) {
         val d = dao.get(id) ?: return; val pages = dao.pageList(id)

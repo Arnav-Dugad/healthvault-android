@@ -20,6 +20,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.arnavdugad.healthvault.R
+import io.github.arnavdugad.healthvault.core.doc.DocCategory
+import io.github.arnavdugad.healthvault.ui.labs.StoryCard
 import io.github.arnavdugad.healthvault.core.lab.RangeStatus
 import io.github.arnavdugad.healthvault.core.util.Money
 import io.github.arnavdugad.healthvault.data.Settings
@@ -43,13 +45,14 @@ import javax.inject.Inject
 data class Todo(val icon: Int, val title: String, val sub: String, val route: Any)
 data class HomeState(
     val audience: Audience, val doses: List<DueDose>, val today: List<Appointment>, val upcoming: List<Appointment>, val inbox: List<Document>, val waiting: List<Waiting>, val refills: List<Pair<Medication, LocalDate>>, val vaccines: List<Vaccination>, val policies: List<Policy>, val followUps: List<Appointment>,
-    val notable: List<LabResult>, val tests: Int, val outside: Int, val recent: List<Document>, val spent: Long, val spentBefore: Long, val currency: String, val events: List<HealthEvent>, val blank: Boolean, val backupDue: Boolean, val medicines: Int,
+    val notable: List<LabResult>, val tests: Int, val outside: Int, val recent: List<Document>, val spent: Long, val spentBefore: Long, val currency: String, val events: List<HealthEvent>, val blank: Boolean, val backupDue: Boolean, val medicines: Int, /** The newest report whose story nobody has seen. */ val story: Document?,
 )
 
 @HiltViewModel
-class HomeVm @Inject constructor(private val people: People, documents: Documents, labs: Labs, private val care: Care, finance: Finance, private val settings: Settings, private val reminders: Reminders, private val ai: LocalAi, mind: Mind, messages: Messages) : Vm(messages) {
+class HomeVm @Inject constructor(private val people: People, documents: Documents, labs: Labs, private val care: Care, finance: Finance, private val settings: Settings, private val reminders: Reminders, private val ai: LocalAi, private val voice: io.github.arnavdugad.healthvault.voice.Voice, mind: Mind, messages: Messages) : Vm(messages) {
     val model = ai.state; val prefs = settings.state; val work = mind.work
     fun fits() = ai.fit(Brain.QUICK) == Fit.OK
+    fun hears() = voice.ears.there
     fun decline() = act { settings.update { it.copy(aiOffer = false) } }
     /** Turns over at midnight and keeps "missed" honest while the app stays open. */
     private val today = flow { while (true) { emit(LocalDate.now()); delay(30_000) } }.distinctUntilChanged()
@@ -66,7 +69,8 @@ class HomeVm @Inject constructor(private val people: People, documents: Document
             b.meds.filter { it.running && it.stock != null }.mapNotNull { m -> m.plan.lastsUntil(m.stock!!, day)?.takeIf { it <= day.plusDays(m.refillDays.toLong()) }?.let { m to it } },
             b.vaccines.filter { it.day == null && it.dueDay != null && it.dueDay <= epoch + 30 }.sortedBy { it.dueDay }, b.policies.filter { p -> p.endDay != null && p.endDay - epoch in 0..p.remindDays.toLong() }, b.visits.filter { it.state == VisitState.DONE && it.followUpDay != null && it.followUpDay - epoch in -14..21 },
             outside.sortedByDescending { it.day }.take(3), latest.size, outside.size, a.docs.take(8), spent(month), spent(month.minusMonths(1)), prefs.currency, events.take(2),
-            a.docs.isEmpty() && a.inbox.isEmpty() && b.meds.isEmpty() && b.visits.isEmpty(), prefs.backupReminder && (a.docs.size > 2 || b.meds.size > 2) && now - maxOf(prefs.lastBackup, who.everyone.minOfOrNull { it.createdAt } ?: now) > 30L * 86_400_000, b.meds.count { it.running })
+            a.docs.isEmpty() && a.inbox.isEmpty() && b.meds.isEmpty() && b.visits.isEmpty(), prefs.backupReminder && (a.docs.size > 2 || b.meds.size > 2) && now - maxOf(prefs.lastBackup, who.everyone.minOfOrNull { it.createdAt } ?: now) > 30L * 86_400_000, b.meds.count { it.running },
+            a.docs.filter { d -> d.category == DocCategory.LAB && d.id !in prefs.stories && epoch - d.day < 90 && now - d.createdAt < 30L * 86_400_000 && a.waiting.none { it.documentId == d.id } && a.labs.count { it.documentId == d.id } > 2 }.maxByOrNull { it.day })
     }.flowOn(Dispatchers.Default).keep()
 
     fun choose(p: Profile?) = act { people.select(p?.id) }
@@ -97,6 +101,7 @@ fun HomeScreen(vm: HomeVm = hiltViewModel()) {
             if (list.isNotEmpty()) Column(Modifier.animateContentSize()) { var all by remember { mutableStateOf(false) }; SectionTitle(stringResource(R.string.needs_you), Modifier.padding(bottom = 10.dp), if (list.size > 3 && !all) pluralStringResource(R.plurals.show_all, list.size, list.size) else null) { all = true }
                 Group { list.take(if (all) 50 else 3).forEachIndexed { i, t -> if (i > 0) Hairline(58.dp); Item(t.title, sub = t.sub, icon = t.icon, onClick = { if (t.route == Records) nav.tab(Records) else nav.go(t.route) }) } } }
         }
+        s.story?.let { d -> item("story") { StoryCard(true, title = stringResource(R.string.health_story_of, s.audience[d.profileId]?.name?.substringBefore(' ').orEmpty()), sub = listOf(d.name(), Format.long(c, d.day)).joinToString(" · ")) { nav.go(Story(d.id)) } } }
         item("ai") { AiHere(vm, nav) }
         if (s.tests > 0) item("labs") { Column {
             SectionTitle(stringResource(R.string.latest_results), Modifier.padding(bottom = 10.dp), stringResource(R.string.see_all)) { nav.tab(Health) }
@@ -115,7 +120,7 @@ fun HomeScreen(vm: HomeVm = hiltViewModel()) {
 /** The way to ask, what the model is reading just now, or the offer to set it up. */
 @Composable private fun AiHere(vm: HomeVm, nav: Nav) { val m by vm.model.collectAsStateWithLifecycle(); val p by vm.prefs.collectAsStateWithLifecycle(); val work by vm.work.collectAsStateWithLifecycle(); val fits = remember { vm.fits() }
     when (val x = m) {
-        is ModelState.Ready -> if (p?.aiEnabled == true) Panel(Modifier.fillMaxWidth(), onClick = { nav.go(AskAi()) }, padding = PaddingValues(horizontal = 16.dp, vertical = 13.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Orb(38.dp, busy = work.isNotEmpty()); Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(stringResource(R.string.ask_about_your_records), style = ty.titleMedium); if (work.isNotEmpty()) Text(pluralStringResource(R.plurals.reading_documents, work.size, work.size), style = ty.bodySmall, color = cs.onSurfaceVariant) }; Icon(R.drawable.ic_message, tint = cs.primary) } }
+        is ModelState.Ready -> if (p?.aiEnabled == true) Panel(Modifier.fillMaxWidth(), onClick = { nav.go(AskAi()) }, padding = PaddingValues(horizontal = 16.dp, vertical = 13.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Orb(38.dp, busy = work.isNotEmpty()); Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(stringResource(R.string.ask_about_your_records), style = ty.titleMedium); if (work.isNotEmpty()) Text(pluralStringResource(R.plurals.reading_documents, work.size, work.size), style = ty.bodySmall, color = cs.onSurfaceVariant) }; if (remember { vm.hears() }) RoundButton(R.drawable.ic_mic, stringResource(R.string.talk_with_arnav_ai), tint = cs.primary) { nav.go(AskAi(talk = true)) } else Icon(R.drawable.ic_message, tint = cs.primary) } }
         is ModelState.Loading -> Panel(Modifier.fillMaxWidth(), onClick = { nav.go(AiSetup) }, padding = PaddingValues(horizontal = 16.dp, vertical = 13.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Orb(38.dp, busy = true); Column(Modifier.weight(1f).padding(start = 14.dp)) { Text(stringResource(R.string.the_ai_is_on_its_way), style = ty.titleMedium); androidx.compose.material3.LinearProgressIndicator({ x.bytes.toFloat() / x.brain.bytes }, Modifier.fillMaxWidth().padding(top = 9.dp)) } } }
         ModelState.Absent -> if (p?.aiOffer == true && fits) Invite(stringResource(R.string.let_an_ai_read_and_explain_your_records), stringResource(R.string.it_runs_on_this_phone_so_nothing_is_sent_any), nav) { vm.decline() }
         else -> {}

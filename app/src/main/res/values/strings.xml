@@ -2,11 +2,15 @@
 <!-- Written by tools/strings.py. -->
 <resources>
     <string name="a_character_was_hard_to_read">A character was hard to read</string>
+    <string name="a_drawing_of_the_body_the_parts_are_listed_b">A drawing of the body. The parts are listed below it.</string>
+    <string name="a_language_pack_is_missing">A language pack is missing</string>
     <string name="a_medicine_is_due">A medicine is due</string>
     <string name="a_pdf_with_facts_from_the_records_and_where">A PDF with facts from the records, and where each one comes from.</string>
     <string name="a_pin_for">A PIN for %s</string>
     <string name="a_pin_of_their_own">A PIN of their own</string>
     <string name="a_second">%s a second</string>
+    <string name="a_small_gland_in_the_neck_that_sets_the_pace">A small gland in the neck that sets the pace of the body.</string>
+    <string name="a_sync_goes_from_phone_to_phone">A sync goes from phone to phone</string>
     <string name="abha_number">ABHA number</string>
     <string name="abha_number_optional">ABHA number (optional)</string>
     <string name="about_a_minute_left">about a minute left</string>
@@ -46,6 +50,7 @@
     <string name="add_to_the_calendar">Add to the calendar?</string>
     <string name="add_to_the_medicines">Add %s to the medicines</string>
     <string name="add_to_the_phones_calendar">Add to the phone’s calendar</string>
+    <string name="add_to_the_visit">Add to the visit</string>
     <string name="add_to_what_is_here">Add to what is here</string>
     <string name="add_your_family">Add your family</string>
     <string name="address">Address</string>
@@ -63,16 +68,21 @@
     <string name="all_records">All records</string>
     <string name="all_records_until">All records until %s</string>
     <string name="all_results">All results</string>
+    <string name="all_results_confirmed">All results confirmed</string>
     <string name="all_suggestions_are_on_your_list">All suggestions are on your list.</string>
     <string name="all_visits">All visits</string>
+    <string name="all_within_range">All within range</string>
     <string name="allergic_to">Allergic to</string>
     <string name="allergies">Allergies</string>
     <string name="allergies_81f0">Allergies: %s</string>
     <string name="allergies_and_conditions">Allergies and conditions</string>
+    <string name="allow">Allow</string>
     <string name="allow_exact_times">Allow exact times</string>
+    <string name="allow_nearby_devices">Allow nearby devices</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="allow_notifications_and_exact_alarms_and_tak">Allow notifications and exact alarms, and take HealthVault out of battery saving.</string>
     <string name="allow_the_camera">Allow the camera</string>
+    <string name="allow_the_microphone">Allow the microphone</string>
     <string name="also_hides_it_in_the_list_of_recent_apps">Also hides it in the list of recent apps</string>
     <string name="also_hides_the_app_in_the_recent_apps_list">Also hides the app in the recent apps list</string>
     <string name="amount">Amount</string>
@@ -102,21 +112,27 @@
     <string name="approved">Approved</string>
     <string name="are_you_allowed_to_keep_these_records">Are you allowed to keep these records?</string>
     <string name="are_you_sure">Are you sure?</string>
+    <string name="arnav_ai_can_put_these_results_into_plain_wo">Arnav AI can put these results into plain words. It runs on this phone.</string>
     <string name="as_entered_from_the_prescription">As entered from the prescription</string>
+    <string name="as_on">As on %s</string>
     <string name="as_the_phone">As the phone</string>
     <string name="ask">Ask</string>
     <string name="ask_a_follow_up_question">Ask a follow-up question</string>
     <string name="ask_a_question">Ask a question</string>
+    <string name="ask_about_results_medicines_visits_or_costs">Ask about results, medicines, visits or costs</string>
     <string name="ask_about_the_records">Ask about the records</string>
     <string name="ask_about_your_records">Ask about your records</string>
     <string name="ask_and_new_summaries_stop_working_until_you">Ask and new summaries stop working until you download it again.</string>
+    <string name="ask_arnav_ai_about_this">Ask Arnav AI about this</string>
     <string name="ask_for_a_pin_when_healthvault_opens">Ask for a PIN when HealthVault opens</string>
+    <string name="ask_now">Ask now</string>
     <string name="ask_something">Ask something</string>
     <string name="ask_the_ai">Ask Arnav AI</string>
     <string name="ask_your_records_anything">Ask your records anything</string>
     <string name="asks_for_a_pin_or_your_fingerprint_or_face">Asks for a PIN, or your fingerprint or face</string>
     <string name="asks_github_once_a_day_sends_nothing_about_y">Asks GitHub once a day. Sends nothing about you</string>
     <string name="at_each_of_these_times">At each of these times</string>
+    <string name="at_home">At home, %s</string>
     <string name="at_least_10_characters_several_words_work_we">At least 10 characters. Several words work well.</string>
     <string name="at_once">At once</string>
     <string name="at_what_times">At what times?</string>
@@ -132,6 +148,7 @@
     <string name="bank_details">Bank details</string>
     <string name="batch">batch %s</string>
     <string name="batch_number">Batch number</string>
+    <string name="before">before %s</string>
     <string name="before_a_meal">Before a meal</string>
     <string name="before_food">Before food</string>
     <string name="before_you_make_a_card">Before you make a card</string>
@@ -143,13 +160,19 @@
     <string name="bill_or_receipt">Bill or receipt</string>
     <string name="bills_and_receipts">Bills and receipts</string>
     <string name="block_screenshots">Block screenshots</string>
+    <string name="blood">Blood</string>
     <string name="blood_count">Blood count</string>
     <string name="blood_glucose">Blood glucose</string>
     <string name="blood_group">Blood group</string>
     <string name="blood_pressure">Blood pressure</string>
     <string name="blood_sugar">Blood sugar</string>
+    <string name="body_map">Body map</string>
     <string name="body_mass_index_from_a_height_of_cm">Body mass index %1$s, from a height of %2$s cm</string>
     <string name="bone_minerals">Bone minerals</string>
+    <string name="bones">Bones</string>
+    <string name="both_phones_agree">Both phones agree</string>
+    <string name="both_phones_end_up_with_the_same_records_the">Both phones end up with the same records. They talk to each other directly, over your own Wi-Fi.</string>
+    <string name="bring_oxygen_into_the_blood_an_oximeter_on_a">Bring oxygen into the blood. An oximeter on a finger shows how much arrives.</string>
     <string name="brother">Brother</string>
     <string name="by_hand">By hand</string>
     <string name="call">Call %s</string>
@@ -159,6 +182,8 @@
     <string name="cancel_the_appointment">Cancel the appointment</string>
     <string name="cancelled">Cancelled</string>
     <string name="card">Card</string>
+    <string name="carries_away_what_the_kidneys_filter_out_and">Carries away what the kidneys filter out, and waits in the bladder.</string>
+    <string name="carries_oxygen_fights_germs_and_closes_wound">Carries oxygen, fights germs and closes wounds. The blood count looks at its cells.</string>
     <string name="category">Category</string>
     <string name="certain_weekdays">Certain weekdays</string>
     <string name="certificate">Certificate</string>
@@ -169,12 +194,14 @@
     <string name="chart_of_readings">Chart of %s readings</string>
     <string name="chart_of_results_from_to_the_latest_is">Chart of %1$s results from %2$s to %3$s. The latest is %4$s.</string>
     <string name="check_again">Check again</string>
+    <string name="check_that_this_is_the_phone_in_front_of_you">Check that this is the phone in front of you.</string>
     <string name="check_the_results">Check the results</string>
     <string name="check_this_number">Check this number</string>
     <string name="check_up_blood_test_dentist">Check-up, blood test, dentist</string>
     <string name="check_what_was_read_nothing_is_filed_until_y">Check what was read. Nothing is filed until you say whose it is.</string>
     <string name="checking_the_download">Checking the download</string>
     <string name="checking_the_file">Checking the file</string>
+    <string name="checks_due">Checks due</string>
     <string name="choose">Choose</string>
     <string name="choose_a_6_digit_pin">Choose a 6-digit PIN</string>
     <string name="choose_a_hvault_file">Choose a .hvault file</string>
@@ -182,7 +209,9 @@
     <string name="choose_from_the_calendar">Choose from the calendar</string>
     <string name="choose_one">Choose one</string>
     <string name="choose_photos">Choose photos</string>
+    <string name="choose_there_who_takes_part_you_are_asked_he">Choose there who takes part. You are asked here before anything is sent.</string>
     <string name="choose_where_to_save">Choose where to save</string>
+    <string name="choose_who_takes_part_the_other_phone_is_ask">Choose who takes part. The other phone is asked as well.</string>
     <string name="chosen_people">Chosen people</string>
     <string name="claim">Claim</string>
     <string name="claim_deleted">Claim deleted</string>
@@ -191,10 +220,12 @@
     <string name="claimed">Claimed</string>
     <string name="claims">Claims</string>
     <string name="clean">Clean</string>
+    <string name="cleans_the_blood_and_makes_proteins_its_enzy">Cleans the blood and makes proteins. Its enzymes and bilirubin are measured in blood.</string>
     <string name="clear">Clear</string>
     <string name="clear_selection">Clear selection</string>
     <string name="clinic_or_hospital">Clinic or hospital</string>
     <string name="close">Close</string>
+    <string name="closer_to_the_range">Closer to the range</string>
     <string name="collecting_papers">Collecting papers</string>
     <string name="colour">Colour %s</string>
     <string name="colours_from_the_wallpaper">Colours from the wallpaper</string>
@@ -204,10 +235,13 @@
     <string name="compare_reports">Compare reports</string>
     <string name="compare_them_with_the_report">Compare them with the report</string>
     <string name="compare_with_another_report">Compare with another report</string>
+    <string name="comparing_records">Comparing records</string>
     <string name="condition">Condition</string>
     <string name="conditions">Conditions</string>
     <string name="confirm_all_of_them">Confirm all of them?</string>
     <string name="confirm_it_is_you">Confirm it is you</string>
+    <string name="confirmed_laboratory_results_and_readings_fr">Confirmed laboratory results and readings from home light up the parts they belong to.</string>
+    <string name="connect_both_to_the_same_wi_fi_open_more_syn">Connect both to the same Wi-Fi. Open More › Sync with another phone on both, show the code on one and scan it with the other.</string>
     <string name="consent">Consent</string>
     <string name="consultation">Consultation</string>
     <string name="consultation_note">Consultation note</string>
@@ -236,6 +270,7 @@
     <string name="dark">Dark</string>
     <string name="date">Date</string>
     <string name="date_of_birth">Date of birth</string>
+    <string name="date_of_the_results">Date of the results</string>
     <string name="date_on_the_document">Date on the document</string>
     <string name="daughter">Daughter</string>
     <string name="dd_mm_yyyy">DD/MM/YYYY</string>
@@ -269,6 +304,8 @@
     <string name="discard">Discard</string>
     <string name="discard_this_document">Discard this document?</string>
     <string name="discharge_summary">Discharge summary</string>
+    <string name="do_not_allow">Do not allow</string>
+    <string name="do_not_speak_the_answers">Do not speak the answers</string>
     <string name="doctor">Doctor</string>
     <string name="doctor_deleted">Doctor deleted</string>
     <string name="doctors">Doctors</string>
@@ -283,6 +320,8 @@
     <string name="dose_skipped">Dose skipped</string>
     <string name="doses_and_appointments_appear_on_this_line">Doses and appointments appear on this line</string>
     <string name="doses_in_total">Doses in total</string>
+    <string name="doses_taken_in_the_last_seven_days">Doses taken in the last seven days: %s</string>
+    <string name="doses_today">Doses today</string>
     <string name="download_758a">Download %s</string>
     <string name="downloading">Downloading %s</string>
     <string name="downloading_0e58">Downloading, %s %%</string>
@@ -300,7 +339,9 @@
     <string name="emergency_contact">Emergency contact</string>
     <string name="emergency_contacts">Emergency contacts</string>
     <string name="emergency_medical_card">Emergency medical card</string>
+    <string name="encrypted_from_phone_to_phone">Encrypted from phone to phone</string>
     <string name="encrypting">Encrypting</string>
+    <string name="end_the_conversation">End the conversation</string>
     <string name="ended">Ended</string>
     <string name="ends_soon">%s ends soon</string>
     <string name="enter_a_schedule_from_a_doctor">Enter a schedule from a doctor</string>
@@ -320,6 +361,9 @@
     <string name="every_latest_result_is_within_its_labs_range">Every latest result is within its lab’s range</string>
     <string name="every_number_is_checked_against_your_records">Every number is checked against your records and shows where it comes from.</string>
     <string name="every_other_day">every other day</string>
+    <string name="every_part_with_a_result_is_within_its_range">Every part with a result is within its range. Touch to look closer.</string>
+    <string name="every_sync_has_a_new_key_it_is_in_the_code_a">Every sync has a new key. It is in the code and goes nowhere else.</string>
+    <string name="everybody_is_up_to_date">Everybody is up to date</string>
     <string name="everyone_gets_records_of_their_own">Everyone gets records of their own</string>
     <string name="everything">Everything</string>
     <string name="everything_about_this_person_to_keep_or_move">Everything about this person, to keep or move elsewhere</string>
@@ -343,7 +387,9 @@
     <string name="fhir_bundle">FHIR bundle</string>
     <string name="file_it">File it</string>
     <string name="file_this_document">File this document</string>
+    <string name="files">files</string>
     <string name="files_you_share_or_print_leave_the_encryptio">Files you share or print leave the encryption.</string>
+    <string name="filter_the_blood_and_keep_water_and_salts_in">Filter the blood and keep water and salts in balance.</string>
     <string name="find_a_test">Find a test</string>
     <string name="finds_the_page_straightens_and_cleans_it">Finds the page, straightens and cleans it</string>
     <string name="fingerprint_or_face">Fingerprint or face</string>
@@ -369,10 +415,14 @@
     <string name="from_the_last">From the last</string>
     <string name="from_the_report_itself_laboratories_differ_s">From the report itself. Laboratories differ, so HealthVault never brings its own ranges.</string>
     <string name="from_these_records">From these records</string>
+    <string name="further_from_the_range">Further from the range</string>
     <string name="get_a_reminder_when_a_dose_is_due">Get a reminder when a dose is due</string>
     <string name="get_started">Get started</string>
+    <string name="get_the_language_pack">Get the language pack</string>
+    <string name="getting_the_language_pack_7dd1">Getting the language pack, %s</string>
     <string name="given">Given</string>
     <string name="given_on">Given on</string>
+    <string name="go_on_at">Go on at %s</string>
     <string name="grandfather">Grandfather</string>
     <string name="grandmother">Grandmother</string>
     <string name="graphics_chip">Graphics chip</string>
@@ -381,6 +431,8 @@
     <string name="have_this_report_explained">Have this report explained</string>
     <string name="health">Health</string>
     <string name="health_records">Health records</string>
+    <string name="health_story">Health story</string>
+    <string name="health_story_of">Health story of %s</string>
     <string name="healthvault_closes_and_is_then_up_to_date_yo">HealthVault closes and is then up to date. Your records stay as they are.</string>
     <string name="healthvault_does_not_suggest_vaccines_or_dat">HealthVault does not suggest vaccines or dates. Schedules differ by country, age and health, so enter the dates your doctor or clinic gave you.</string>
     <string name="healthvault_finds_the_page_straightens_it_an">HealthVault finds the page, straightens it and evens out shadows. Pictures stay in the vault and never reach the gallery.</string>
@@ -388,6 +440,7 @@
     <string name="healthvault_is_ready">HealthVault %s is ready</string>
     <string name="healthvault_keeps_records_in_order_it_does_n">HealthVault keeps records in order. It does not diagnose, and it does not replace a doctor.</string>
     <string name="healthvault_keeps_records_it_is_not_a_medica">HealthVault keeps records. It is not a medical device and does not replace a clinician. In an emergency in India call 112.</string>
+    <string name="heart">Heart</string>
     <string name="heart_and_lipids">Heart and lipids</string>
     <string name="heart_rate">Heart rate</string>
     <string name="heart_test">Heart test</string>
@@ -409,8 +462,10 @@
     <string name="hospital_and_reason">Hospital and reason</string>
     <string name="hospital_or_laboratory">Hospital or laboratory</string>
     <string name="hospital_stay">Hospital stay</string>
+    <string name="how_are_the_latest_results_of">How are the latest %1$s results of %2$s?</string>
     <string name="how_do_i_add_a_report">How do I add a report?</string>
     <string name="how_do_i_move_to_a_new_phone">How do I move to a new phone?</string>
+    <string name="how_do_two_phones_share_the_family">How do two phones share the family?</string>
     <string name="how_has_my_changed_over_time">How has my %s changed over time?</string>
     <string name="how_has_of_changed_over_time">How has %1$s of %2$s changed over time?</string>
     <string name="how_many_doses_are_left_today_and_the_next_a">How many doses are left today, and the next appointment</string>
@@ -418,6 +473,7 @@
     <string name="how_often">How often?</string>
     <string name="how_strong_from_1_to_5">How strong, from 1 to 5?</string>
     <string name="i_am_the_parent_or_guardian">I am the parent or guardian</string>
+    <string name="i_could_not_answer_that">I could not answer that.</string>
     <string name="i_forgot_the_pin">I forgot the PIN</string>
     <string name="i_have_a_backup">I have a backup</string>
     <string name="identity_proof">Identity proof</string>
@@ -431,6 +487,7 @@
     <string name="in_short">In short</string>
     <string name="in_stock">In stock</string>
     <string name="in_stock_optional">In stock (optional)</string>
+    <string name="in_sync_with">In sync with %s.</string>
     <string name="in_use">In use</string>
     <string name="inflammation">Inflammation</string>
     <string name="ink">Ink</string>
@@ -446,20 +503,27 @@
     <string name="insurance_premium">Insurance premium</string>
     <string name="insured">Insured</string>
     <string name="insurer_has_a_question">Insurer has a question</string>
+    <string name="interrupt_and_ask">Interrupt and ask</string>
     <string name="is_faster_and_smaller">%s is faster and smaller.</string>
+    <string name="is_not_taken">%s is not taken</string>
     <string name="is_planned">Is planned</string>
     <string name="is_running_out">%s is running out</string>
+    <string name="is_taken">%s is taken</string>
     <string name="is_taken_tap_to_undo">%s is taken. Tap to undo</string>
+    <string name="is_the_same_person_on_both_phones">Is %s the same person on both phones?</string>
     <string name="it_compares_every_line_with_what_was_read_be">It compares every line with what was read before. You can already start checking.</string>
     <string name="it_did_not_pass_its_check_and_was_deleted_pl">It did not pass its check and was deleted. Please try again.</string>
     <string name="it_explains_records_it_does_not_diagnose_and">It explains records. It does not diagnose, and it must not decide about medicines. For that, ask a doctor.</string>
     <string name="it_has_taken_place">It has taken place</string>
     <string name="it_is_deleted_from_healthvault_the_file_you">It is deleted from HealthVault. The file you imported it from stays where it is.</string>
     <string name="it_is_made_to_be_read_by_strangers_helpers_a">It is made to be read by strangers: helpers, ambulance staff, anyone who finds it.</string>
+    <string name="it_is_only_used_while_this_screen_listens_sp">It is only used while this screen listens. Speech is turned into text on this phone and is not kept.</string>
+    <string name="it_listens_only_while_the_screen_says_so_you">It listens only while the screen says so. Your phone turns speech into text by itself, and nothing is recorded.</string>
     <string name="it_must_be_exactly_the_one_healthvault_was_m">It must be exactly the one HealthVault was made for.</string>
     <string name="it_reads_new_documents_by_itself_and_answers">It reads new documents by itself and answers in Ask.</string>
     <string name="it_reads_your_papers_explains_results_in_pla">It reads your papers, explains results in plain words and answers questions. Without it, HealthVault gives no answers and writes no summaries.</string>
     <string name="it_runs_on_this_phone_so_nothing_is_sent_any">It runs on this phone, so nothing is sent anywhere. One download, no account, no cost.</string>
+    <string name="it_stays_inside_your_own_wi_fi_is_encrypted">It stays inside your own Wi-Fi, is encrypted, and starts only when both phones agree.</string>
     <string name="its_claims_are_deleted_too">Its claims are deleted too.</string>
     <string name="its_history_is_deleted_too_to_keep_the_histo">Its history is deleted too. To keep the history, finish it instead.</string>
     <string name="its_questions_and_notes_are_deleted_too">Its questions and notes are deleted too.</string>
@@ -470,6 +534,7 @@
     <string name="keep_the_policy_number_the_helpline_and_the">Keep the policy number, the helpline and the renewal date at hand, and follow a claim from papers to payment.</string>
     <string name="keeps_the_history">Keeps the history</string>
     <string name="kidney_and_salts">Kidney and salts</string>
+    <string name="kidneys">Kidneys</string>
     <string name="kind">Kind</string>
     <string name="known_after_the_first_answer">Known after the first answer</string>
     <string name="lab_range">Lab range %s</string>
@@ -482,6 +547,8 @@
     <string name="last_30_days">Last 30 days</string>
     <string name="last_backup">Last backup %s</string>
     <string name="last_month">Last month %s</string>
+    <string name="last_seven_days">Last seven days</string>
+    <string name="last_synced">Last synced %s</string>
     <string name="lasts_until">Lasts until %s</string>
     <string name="later">Later</string>
     <string name="latest_results">Latest results</string>
@@ -496,6 +563,8 @@
     <string name="light_off">Light off</string>
     <string name="light_on">Light on</string>
     <string name="listed_first_it_is_not_put_on_the_card_by_it">Listed first. It is not put on the card by itself</string>
+    <string name="listening">Listening</string>
+    <string name="listening_did_not_work">Listening did not work</string>
     <string name="liver">Liver</string>
     <string name="lock_after_leaving_the_app">Lock after leaving the app</string>
     <string name="lock_now">Lock now</string>
@@ -506,17 +575,21 @@
     <string name="looking_for">Looking for: %s</string>
     <string name="looking_for_a_new_version">Looking for a new version</string>
     <string name="looking_for_good_questions_in_the_records">Looking for good questions in the records</string>
+    <string name="looking_for_good_questions_in_this_report">Looking for good questions in this report</string>
     <string name="looking_through_the_records">Looking through the records</string>
     <string name="looks_once_a_day_and_downloads_on_wi_fi">Looks once a day and downloads on Wi-Fi</string>
     <string name="lower">Lower</string>
     <string name="lower_than_the_upper_value">Lower than the upper value</string>
     <string name="lowest_and_highest">Lowest and highest</string>
     <string name="lung_test">Lung test</string>
+    <string name="lungs">Lungs</string>
+    <string name="lymph_nodes_and_white_cells_fight_infection">Lymph nodes and white cells fight infection. CRP and ESR can rise when they are busy.</string>
     <string name="made_on">Made on</string>
     <string name="made_with_healthvault_on_a_personal_record_n">Made with HealthVault on %s. A personal record, not a medical document.</string>
     <string name="make_a_backup_copy_the_file_to_the_new_phone">Make a backup, copy the file to the new phone, and choose Restore on the first screen.</string>
     <string name="make_a_card_for">Make a card for %s</string>
     <string name="make_a_pdf_for_the_doctor">Make a PDF for the doctor</string>
+    <string name="makes_insulin_which_controls_blood_sugar_and">Makes insulin, which controls blood sugar, and juices that digest food.</string>
     <string name="male">Male</string>
     <string name="mark_as_planned_again">Mark as planned again</string>
     <string name="mark_as_taken">Mark %s as taken</string>
@@ -532,6 +605,7 @@
     <string name="medicine_finished">Medicine finished</string>
     <string name="medicine_started">Medicine started</string>
     <string name="medicines">Medicines</string>
+    <string name="medicines_and_visits_the_other_phone_keeps_r">Medicines and visits. The other phone keeps reminding as before.</string>
     <string name="medicines_on_it">Medicines on it</string>
     <string name="missed">Missed</string>
     <string name="mobile_data_too">Mobile data too</string>
@@ -543,6 +617,7 @@
     <string name="move_closer">Move closer</string>
     <string name="moved_into_the_lab_range">Moved into the lab range</string>
     <string name="moved_out_of_the_lab_range">Moved out of the lab range</string>
+    <string name="my_family_is_on_another_phone">My family is on another phone</string>
     <string name="myself">Myself</string>
     <string name="n1_day_before">1 day before</string>
     <string name="n1_minute">1 minute</string>
@@ -558,7 +633,13 @@
     <string name="name_of_the_doctor">Name of the doctor</string>
     <string name="names_dates_findings_and_medicines_also_from">Names, dates, findings and medicines, also from photos. Lab results are read a second time.</string>
     <string name="needs_you">Needs you</string>
+    <string name="neither_phone_has_a_person_who_can_take_part">Neither phone has a person who can take part. People with a PIN of their own have to be opened first.</string>
     <string name="new_claim">New claim</string>
+    <string name="new_for">New for %s</string>
+    <string name="new_here">new here</string>
+    <string name="new_on_this_phone">New on this phone</string>
+    <string name="newer_version">newer version</string>
+    <string name="next">Next</string>
     <string name="next_at">Next at %s</string>
     <string name="no_account_no_ads_nothing_is_uploaded">No account. No ads. Nothing is uploaded.</string>
     <string name="no_ads_no_analytics_no_crash_reports">No ads, no analytics, no crash reports.</string>
@@ -572,27 +653,34 @@
     <string name="no_doctors_yet">No doctors yet</string>
     <string name="no_doses_noted_yet">No doses noted yet</string>
     <string name="no_doses_on_this_day">No doses on this day</string>
+    <string name="no_doses_today">No doses today</string>
     <string name="no_expenses_yet">No expenses yet</string>
     <string name="no_lab_results_yet">No lab results yet</string>
     <string name="no_medicines_yet">No medicines yet</string>
     <string name="no_more_results_were_found">No more results were found</string>
+    <string name="no_new_results">No new results</string>
     <string name="no_person_to_show">No person to show</string>
     <string name="no_policies_yet">No policies yet</string>
     <string name="no_range_to_compare">No range to compare</string>
     <string name="no_records_yet">No records yet</string>
     <string name="no_reference_range_printed">No reference range printed</string>
     <string name="no_reminders_until_you_resume_it">No reminders until you resume it</string>
+    <string name="no_result_came_closer_to_its_range_or_moved">No result came closer to its range or moved away from it since the time before.</string>
     <string name="no_result_crossed_the_edge_of_its_labs_range">No result crossed the edge of its lab’s range</string>
     <string name="no_results">No results</string>
     <string name="no_results_were_found">No results were found</string>
     <string name="no_text_could_be_read_you_can_still_file_it">No text could be read. You can still file it.</string>
     <string name="no_text_on_this_page">No text on this page</string>
+    <string name="no_two_people">No, two people</string>
     <string name="no_vaccinations_yet">No vaccinations yet</string>
+    <string name="no_voice_for_reading_aloud">No voice for reading aloud</string>
     <string name="nobody_can_reset_the_password_of_a_backup_wr">Nobody can reset the password of a backup. Write it down and keep it apart from the file.</string>
+    <string name="nobody_to_sync">Nobody to sync</string>
     <string name="nobody_watches">Nobody watches</string>
     <string name="none">None</string>
     <string name="none_at_the_moment">None at the moment</string>
     <string name="none_entered">None entered</string>
+    <string name="none_of_these_tests_was_stored_before_the_ne">None of these tests was stored before. The next report will show what moves.</string>
     <string name="not_asked_yet">Not asked yet</string>
     <string name="not_comparable">Not comparable</string>
     <string name="not_complete_yet">Not complete yet</string>
@@ -600,6 +688,7 @@
     <string name="not_found">Not found</string>
     <string name="not_matched">Not matched</string>
     <string name="not_now">Not now</string>
+    <string name="not_on_the_drawing">Not on the drawing</string>
     <string name="not_printed">Not printed</string>
     <string name="not_set">not set</string>
     <string name="not_set_up">Not set up</string>
@@ -613,15 +702,22 @@
     <string name="noted_by_a_doctor_69ae">Noted by a doctor</string>
     <string name="notes">Notes</string>
     <string name="notes_and_conditions">Notes and conditions</string>
+    <string name="nothing_changed_sides">Nothing changed sides</string>
     <string name="nothing_could_be_answered_that_agrees_with_y">Nothing could be answered that agrees with your records.</string>
+    <string name="nothing_could_be_written_that_agrees_with_th">Nothing could be written that agrees with the records.</string>
+    <string name="nothing_due_soon">Nothing due soon</string>
     <string name="nothing_due_today">Nothing due today</string>
     <string name="nothing_for_showing">Nothing for “%1$s”. Showing “%2$s”.</string>
     <string name="nothing_found">Nothing found</string>
+    <string name="nothing_has_been_changed_yet_you_can_sync_ag">Nothing has been changed yet. You can sync again at any time.</string>
     <string name="nothing_here_yet">Nothing here yet</string>
     <string name="nothing_in_this_period">Nothing in this period</string>
     <string name="nothing_is_chosen_in_advance_you_tick_every">Nothing is chosen in advance. You tick every single line.</string>
+    <string name="nothing_is_deleted_on_the_other_phone_and_wh">Nothing is deleted on the other phone, and what you deleted here does not come back.</string>
     <string name="nothing_is_on_the_card_yet">Nothing is on the card yet</string>
+    <string name="nothing_is_outside_its_laboratorys_range">Nothing is outside its laboratory\'s range</string>
     <string name="nothing_is_read_or_written_by_it">Nothing is read or written by it.</string>
+    <string name="nothing_is_sent_before_both_phones_agree">Nothing is sent before both phones agree.</string>
     <string name="nothing_is_stored_yet_add_a_report_first_the">Nothing is stored yet. Add a report first, then ask about it.</string>
     <string name="nothing_matches">Nothing matches</string>
     <string name="nothing_measured_yet">Nothing measured yet</string>
@@ -629,20 +725,32 @@
     <string name="nothing_planned">Nothing planned</string>
     <string name="nothing_planned_for_today">Nothing planned for today</string>
     <string name="nothing_recorded">Nothing recorded</string>
+    <string name="nothing_to_show_yet">Nothing to show yet</string>
+    <string name="nothing_was_heard">Nothing was heard</string>
+    <string name="nothing_was_known_here_yet_on_this_day">Nothing was known here yet on this day.</string>
     <string name="notifications">Notifications</string>
+    <string name="now">Now</string>
+    <string name="now_outside_the_range">Now outside the range</string>
+    <string name="now_within_the_range">Now within the range</string>
     <string name="of">%1$s of %2$s</string>
     <string name="of_digits_entered">%1$s of %2$s digits entered</string>
     <string name="of_doses_taken">%1$s of %2$s doses taken</string>
     <string name="of_doses_taken_0589">%1$s of %2$s doses taken (%3$s)</string>
+    <string name="of_files">%1$s of %2$s files</string>
     <string name="of_it_paid_back">%s of it paid back</string>
     <string name="of_papers_ready">%1$s of %2$s papers ready</string>
     <string name="off_a_reminder_only_says_that_a_medicine_is">Off: a reminder only says that a medicine is due</string>
     <string name="off_a_reminder_only_says_that_something_is_d">Off: a reminder only says that something is due</string>
     <string name="off_no_answers_no_summaries_and_documents_ar">Off: no answers, no summaries, and documents are read by fixed rules only.</string>
     <string name="off_widgets_show_times_and_counts_no_names">Off: widgets show times and counts, no names</string>
+    <string name="on_both_phones">On both phones</string>
+    <string name="on_the_list">On the list</string>
+    <string name="on_the_other_phone_open_more_sync_with_anoth">On the other phone open More, Sync with another phone, and scan it.</string>
+    <string name="on_this_drawing_it_beats_times_a_minute_as_i">On this drawing it beats %s times a minute, as in the last reading.</string>
     <string name="once_a_person_has_two_lab_reports_with_confi">Once a person has two lab reports with confirmed results, they can be compared here.</string>
     <string name="once_printed_or_shared_a_card_cannot_be_take">Once printed or shared, a card cannot be taken back or updated.</string>
     <string name="one_encrypted_file_with_every_record_and_pag">One encrypted file with every record and page. Keep it somewhere other than this phone.</string>
+    <string name="one_moment">One moment</string>
     <string name="one_more_dose">One more dose</string>
     <string name="one_of_the_values_is_only_given_as_less_than">One of the values is only given as “less than” or “more than”</string>
     <string name="only_on_one_report">Only on one report</string>
@@ -654,6 +762,7 @@
     <string name="only_what_moved_across_the_range">Only what moved across the range</string>
     <string name="only_when_needed">Only when needed</string>
     <string name="open">Open</string>
+    <string name="open_200e">Open %s</string>
     <string name="open_healthvault">Open HealthVault</string>
     <string name="open_healthvault_for_details">Open HealthVault for details</string>
     <string name="open_healthvault_to_see_which_one">Open HealthVault to see which one</string>
@@ -661,10 +770,14 @@
     <string name="open_settings">Open settings</string>
     <string name="open_source_licences">Open source licences</string>
     <string name="open_the_document">Open the document</string>
+    <string name="open_the_page_of">Open the page of %s</string>
     <string name="open_the_policy_document">Open the policy document</string>
     <string name="open_the_prescription">Open the prescription</string>
+    <string name="open_the_settings">Open the settings</string>
     <string name="open_this_person_from_the_family_screen_firs">Open this person from the Family screen first.</string>
+    <string name="open_this_test">Open this test</string>
     <string name="opening_the_backup">Opening the backup</string>
+    <string name="or_connect_one_phone_to_the_hotspot_of_the_o">Or connect one phone to the hotspot of the other. No internet is needed.</string>
     <string name="origin">Origin</string>
     <string name="other">Other</string>
     <string name="other_document">Other document</string>
@@ -675,6 +788,7 @@
     <string name="otherwise_you_can_erase_healthvault_and_star">Otherwise you can erase HealthVault and start again. A backup file, if you made one, brings everything back.</string>
     <string name="outside_the_lab_range_both_times">Outside the lab range both times</string>
     <string name="outside_the_range">Outside the range</string>
+    <string name="over_your_own_wi_fi_without_a_server">Over your own Wi-Fi, without a server</string>
     <string name="overview">Overview</string>
     <string name="oxygen_saturation">Oxygen saturation</string>
     <string name="page_a265">Page %s</string>
@@ -707,7 +821,10 @@
     <string name="pin_of">PIN of %s</string>
     <string name="place">Place</string>
     <string name="plan">Plan</string>
+    <string name="plan_a_visit">Plan a visit</string>
     <string name="planned">Planned</string>
+    <string name="play_the_changes_over_time">Play the changes over time</string>
+    <string name="point_at_the_code_on_the_other_phone">Point at the code on the other phone</string>
     <string name="policy">Policy</string>
     <string name="policy_deleted">Policy deleted</string>
     <string name="policy_document">Policy document</string>
@@ -723,14 +840,17 @@
     <string name="printed_on_the_report">Printed on the report: %s</string>
     <string name="private_from_the_first_page">Private from the first page</string>
     <string name="processor">Processor</string>
+    <string name="pumps_blood_through_the_body_cholesterol_and">Pumps blood through the body. Cholesterol and blood pressure are shown here.</string>
     <string name="qr_code_with_the_text_of_this_card">QR code with the text of this card</string>
     <string name="questions">Questions</string>
+    <string name="questions_for_the_next_visit_thought_of_by_a">Questions for the next visit, thought of by Arnav AI.</string>
     <string name="questions_to_ask">Questions to ask</string>
     <string name="quick">Quick</string>
     <string name="random">Random</string>
     <string name="ranges_are_the_ones_this_laboratory_printed">Ranges are the ones this laboratory printed. What a value means for a person is for their doctor to say.</string>
     <string name="ranges_cannot_be_compared">Ranges cannot be compared</string>
     <string name="read_again">Read again</string>
+    <string name="read_aloud">Read aloud</string>
     <string name="read_clearly">Read clearly</string>
     <string name="read_from_a_report_and_confirmed">Read from a report and confirmed</string>
     <string name="read_from_the_picture_compare_it_with_the_pa">Read from the picture. Compare it with the page.</string>
@@ -775,6 +895,7 @@
     <string name="remind_before_renewal">Remind before renewal</string>
     <string name="remind_me">Remind me</string>
     <string name="remind_me_every_month">Remind me every month</string>
+    <string name="remind_me_on_this_phone">Remind me on this phone</string>
     <string name="reminders_come_late_or_not_at_all">Reminders come late or not at all</string>
     <string name="reminders_help_you_to_stay_organised_they_ca">Reminders help you to stay organised. They can fail, for example when the phone is off. Follow the prescription and ask your doctor before changing anything.</string>
     <string name="reminders_stop_only_do_this_when_the_course">Reminders stop. Only do this when the course is over or a doctor said so.</string>
@@ -797,6 +918,7 @@
     <string name="result">Result</string>
     <string name="result_removed">Result removed</string>
     <string name="results">Results</string>
+    <string name="results_to_confirm">Results to confirm</string>
     <string name="results_you_confirmed_stay_as_they_are">Results you confirmed stay as they are</string>
     <string name="resume">Resume</string>
     <string name="rotate">Rotate</string>
@@ -808,6 +930,8 @@
     <string name="saving">Saving</string>
     <string name="say_whose_it_is">Say whose it is</string>
     <string name="say_whose_it_is_and_what_it_is">Say whose it is and what it is</string>
+    <string name="say_yes_on">Say yes on %s</string>
+    <string name="saying_hello">Saying hello</string>
     <string name="scan">Scan</string>
     <string name="scan_a_document">Scan a document</string>
     <string name="scan_a_receipt">Scan a receipt</string>
@@ -816,6 +940,8 @@
     <string name="scan_it_or_pick_a_pdf_or_a_photo">Scan it, or pick a PDF or a photo</string>
     <string name="scan_or_x_ray">Scan or X-ray</string>
     <string name="scan_search_or_open_the_emergency_card">Scan, search or open the emergency card</string>
+    <string name="scan_the_code_of_the_other_phone">Scan the code of the other phone</string>
+    <string name="scan_this_code">Scan this code</string>
     <string name="scan_to_read_this_card">Scan to read this card</string>
     <string name="scan_with_the_camera">Scan with the camera</string>
     <string name="scanning">Scanning</string>
@@ -829,6 +955,7 @@
     <string name="see_all">See all</string>
     <string name="see_the_download">See the download</string>
     <string name="see_the_report">See the report</string>
+    <string name="see_the_whole_report">See the whole report</string>
     <string name="see_what_is_inside_before_anything_changes">See what is inside before anything changes</string>
     <string name="selected_9a97">Selected</string>
     <string name="set_by">set by %s</string>
@@ -842,14 +969,17 @@
     <string name="share_outside_the_vault">Share outside the vault?</string>
     <string name="share_this_trend">Share this trend</string>
     <string name="show">Show</string>
+    <string name="show_a_code">Show a code</string>
     <string name="show_all">Show all %s</string>
     <string name="show_as_a_grid">Show as a grid</string>
     <string name="show_as_a_list">Show as a list</string>
     <string name="show_everything">Show everything</string>
     <string name="show_names_in_notifications">Show names in notifications</string>
     <string name="show_the_untouched_photo">Show the untouched photo</string>
+    <string name="show_the_whole_body">Show the whole body</string>
     <string name="since">%1$s (%2$s) since %3$s</string>
     <string name="since_22a4">Since</string>
+    <string name="since_71df">since %s</string>
     <string name="since_f70f">%1$s since %2$s</string>
     <string name="since_optional">Since (optional)</string>
     <string name="since_the_first_result">Since the first result</string>
@@ -866,6 +996,8 @@
     <string name="source_code_and_problems">Source code and problems</string>
     <string name="source_documents">Source documents</string>
     <string name="speak">Speak</string>
+    <string name="speak_the_answers">Speak the answers</string>
+    <string name="speaking">Speaking</string>
     <string name="speciality">Speciality</string>
     <string name="spent_this_month">Spent this month</string>
     <string name="spouse">Spouse</string>
@@ -876,17 +1008,22 @@
     <string name="start_here">Start here</string>
     <string name="start_with_yourself_or_anyone_you_look_after">Start with yourself or anyone you look after. Add the rest of the family whenever you like.</string>
     <string name="status">Status</string>
+    <string name="still_outside_the_range">Still outside the range</string>
     <string name="stock_lasts_until">Stock lasts until %s</string>
     <string name="stop">Stop</string>
+    <string name="stop_reading">Stop reading</string>
     <string name="stop_the_download">Stop the download</string>
+    <string name="stop_the_sync">Stop the sync?</string>
     <string name="stopped">Stopped.</string>
     <string name="storage_used">Storage used</string>
+    <string name="store_calcium_and_phosphate_these_minerals_a">Store calcium and phosphate. These minerals are measured in blood.</string>
     <string name="stored_encrypted">Stored, encrypted</string>
     <string name="strength">Strength</string>
     <string name="strength_of_5">Strength %s of 5</string>
     <string name="strong">Strong</string>
     <string name="structured_data_json">Structured data (JSON)</string>
     <string name="submitted">Submitted</string>
+    <string name="sugar_and_pancreas">Sugar and pancreas</string>
     <string name="suggest_questions">Suggest questions</string>
     <string name="suggested_from_the_document">Suggested from the document</string>
     <string name="suggested_from_the_records_tap_to_add">Suggested from the records. Tap to add.</string>
@@ -897,6 +1034,10 @@
     <string name="switched_off">Switched off</string>
     <string name="symptom">Symptom</string>
     <string name="symptoms_and_notes">Symptoms and notes</string>
+    <string name="sync">Sync</string>
+    <string name="sync_with">Sync with %s</string>
+    <string name="sync_with_another_phone">Sync with another phone</string>
+    <string name="syncing">Syncing</string>
     <string name="table_csv">Table (CSV)</string>
     <string name="tables_are_read_best_from_clear_straight_pag">Tables are read best from clear, straight pages. You can read the pages again or type a result.</string>
     <string name="take_along">Take along</string>
@@ -904,6 +1045,9 @@
     <string name="taken">Taken</string>
     <string name="taken_now">Taken now</string>
     <string name="takes_up">Takes up</string>
+    <string name="takes_vitamins_and_iron_out_of_food">Takes vitamins and iron out of food.</string>
+    <string name="talk_with_arnav_ai">Talk with Arnav AI</string>
+    <string name="tap_a_question_to_put_it_on_the_list_for">Tap a question to put it on the list for “%1$s”, %2$s.</string>
     <string name="tap_a_result_to_see_its_line_on_the_report">Tap a result to see its line on the report.</string>
     <string name="tap_the_round_scan_button_or_share_a_pdf_fro">Tap the round scan button, or share a PDF from another app to HealthVault. Check whose it is, then check the values it read.</string>
     <string name="tap_to_install_your_records_stay_as_they_are">Tap to install. Your records stay as they are.</string>
@@ -916,11 +1060,14 @@
     <string name="text">Text</string>
     <string name="text_on_this_page">Text on this page</string>
     <string name="text_recognition_and_answers_run_on_the_phon">Text recognition and answers run on the phone.</string>
+    <string name="that_code_is_no_longer_valid_show_a_new_one">That code is no longer valid. Show a new one and scan it again.</string>
+    <string name="that_did_not_work">That did not work</string>
     <string name="that_did_not_work_please_try_again">That did not work. Please try again.</string>
     <string name="that_pin_is_easy_to_guess_choose_another_one">That PIN is easy to guess. Choose another one.</string>
     <string name="that_pin_is_not_right">That PIN is not right</string>
     <string name="the_ai">Arnav AI</string>
     <string name="the_ai_could_not_answer_the_phone_may_be_sho">Arnav AI could not answer. The phone may be short of memory. Close other apps and try again.</string>
+    <string name="the_ai_could_not_answer_the_phone_may_be_sho_4813">The AI could not answer. The phone may be short of memory.</string>
     <string name="the_ai_is_on_its_way">Arnav AI is on its way</string>
     <string name="the_ai_is_reading_the_results">Arnav AI is reading the results</string>
     <string name="the_ai_is_reading_the_results_page_of">Arnav AI is reading the results, page %1$s of %2$s</string>
@@ -929,8 +1076,13 @@
     <string name="the_ai_read_something_else_here_compare_it_w">Arnav AI read something else here. Compare it with the line above.</string>
     <string name="the_ai_read_this_from_the_prescription_compa">Arnav AI read this from the prescription. Compare it with the paper before you save, above all the dose.</string>
     <string name="the_app_lock_is_on">The app lock is on</string>
+    <string name="the_biggest_move">The biggest move</string>
     <string name="the_camera_is_not_available">The camera is not available</string>
+    <string name="the_clocks_of_the_two_phones_differ_by_more">The clocks of the two phones differ by more than two minutes. The newer version of a record counts, so set both clocks first.</string>
+    <string name="the_code_for_the_other_phone">The code for the other phone</string>
     <string name="the_connection_was_lost">The connection was lost</string>
+    <string name="the_connection_was_lost_nothing_was_changed">The connection was lost. Nothing was changed.</string>
+    <string name="the_day_of">The day of %s</string>
     <string name="the_download_goes_on_where_it_stopped">The download goes on where it stopped.</string>
     <string name="the_emergency_card">The emergency card</string>
     <string name="the_end_is_before_the_start">The end is before the start</string>
@@ -938,11 +1090,23 @@
     <string name="the_file_may_be_damaged">The file may be damaged.</string>
     <string name="the_file_was_not_right">The file was not right</string>
     <string name="the_files_and_the_results_read_from_them_are">The files and the results read from them are deleted for good.</string>
+    <string name="the_first_of_its_kind">The first of its kind</string>
     <string name="the_invented_family_is_gone">The invented family is gone</string>
+    <string name="the_language_pack_is_not_there_yet_your_phon">The language pack is not there yet. Your phone may still be fetching it.</string>
     <string name="the_latest_confirmed_value_of_each_test_rang">The latest confirmed value of each test. Ranges are the ones printed by the laboratory. A value outside a range is not a diagnosis.</string>
     <string name="the_line_on_the_report">The line on the report</string>
+    <string name="the_microphone_is_not_allowed">The microphone is not allowed</string>
+    <string name="the_microphone_is_only_for_talking">The microphone is only for talking</string>
+    <string name="the_newer_version_counts">The newer version counts</string>
     <string name="the_original_is_always_kept_next_to_the_clea">The original is always kept next to the cleaned copy</string>
+    <string name="the_other_phone_cannot_be_reached_put_both_p">The other phone cannot be reached. Put both phones in the same Wi-Fi, or connect one of them to the hotspot of the other, and try again.</string>
+    <string name="the_other_phone_did_not_agree_nothing_was_se">The other phone did not agree. Nothing was sent.</string>
+    <string name="the_other_phone_did_not_say_whether_it_finis">The other phone did not say whether it finished. Sync once more to be sure.</string>
+    <string name="the_other_phone_has_a_newer_version_of_healt">The other phone has a newer version of HealthVault. Update this one first.</string>
+    <string name="the_other_phone_has_an_older_version_of_heal">The other phone has an older version of HealthVault. Update it first.</string>
+    <string name="the_other_phone_stopped_answering_nothing_wa">The other phone stopped answering. Nothing was changed.</string>
     <string name="the_pdf_lists_what_is_stored_nothing_in_it_i">The PDF lists what is stored. Nothing in it is written or judged by an AI.</string>
+    <string name="the_phones_are_agreeing_on_a_key">The phones are agreeing on a key.</string>
     <string name="the_pin_cannot_be_recovered_you_can_delete_t">The PIN cannot be recovered. You can delete the data on the lock screen and restore a backup.</string>
     <string name="the_pin_is_known_only_to_this_phone_so_nobod">The PIN is known only to this phone, so nobody can look it up or reset it. If fingerprint or face unlock is on, use that, then set a new PIN under Security.</string>
     <string name="the_pin_keeps_working">The PIN keeps working</string>
@@ -952,6 +1116,7 @@
     <string name="the_records_of">The records of %s</string>
     <string name="the_report_is_printed_for_check_that_it_belo">The report is printed for “%1$s”. Check that it belongs to %2$s.</string>
     <string name="the_same_password_again">The same password again</string>
+    <string name="the_same_wi_fi">The same Wi-Fi</string>
     <string name="the_shaded_band_is_the_range_each_laboratory">The shaded band is the range each laboratory printed.</string>
     <string name="the_shaded_band_is_the_range_printed_on_each">The shaded band is the range printed on each report. It can differ between laboratories.</string>
     <string name="the_two_pins_were_not_the_same_start_again">The two PINs were not the same. Start again.</string>
@@ -962,6 +1127,8 @@
     <string name="the_vault">The vault</string>
     <string name="there_is_not_enough_free_storage_for_it">There is not enough free storage for it.</string>
     <string name="there_is_not_enough_free_storage_free_some_s">There is not enough free storage. Free some space and try again.</string>
+    <string name="there_was_nothing_new_for_this_phone">There was nothing new for this phone.</string>
+    <string name="these_parts_have_results_outside_their_range">These parts have results outside their range:</string>
     <string name="these_results_come_from_different_laboratori">These results come from different laboratories. Small differences can come from the method.</string>
     <string name="they_agreed_that_i_keep_their_records">They agreed that I keep their records</string>
     <string name="they_are_encrypted_and_never_uploaded_there">They are encrypted and never uploaded. There is no account and no server.</string>
@@ -977,6 +1144,7 @@
     <string name="this_date_is_in_the_future">This date is in the future</string>
     <string name="this_file_is_too_large">This file is too large.</string>
     <string name="this_is_me">This is me</string>
+    <string name="this_is_not_a_healthvault_sync_code">This is not a HealthVault sync code</string>
     <string name="this_is_the_last_step_all_records_of_will_be">This is the last step. All records of %s will be deleted.</string>
     <string name="this_kind_of_file_cannot_be_added_use_a_pdf">This kind of file cannot be added. Use a PDF or a picture.</string>
     <string name="this_list_of_expenses">This list of expenses</string>
@@ -984,9 +1152,13 @@
     <string name="this_page_cannot_be_shown">This page cannot be shown</string>
     <string name="this_pdf_is_damaged_and_cannot_be_read">This PDF is damaged and cannot be read.</string>
     <string name="this_pdf_is_locked_with_a_password_remove_th">This PDF is locked with a password. Remove the password first, then add it again.</string>
+    <string name="this_phone_cannot_listen_by_itself">This phone cannot listen by itself</string>
+    <string name="this_phone_has_no_english_voice_that_works_w">This phone has no English voice that works without a network. You can add one in the settings for text to speech.</string>
     <string name="this_phone_has_too_little_memory_for_it">This phone has too little memory for it.</string>
     <string name="this_policy_was_deleted">This policy was deleted.</string>
     <string name="this_sounds_like_an_emergency_do_not_wait_fo">This sounds like an emergency. Do not wait for an answer here. Call for help now.</string>
+    <string name="this_sounds_like_an_emergency_do_not_wait_fo_b6b3">This sounds like an emergency. Do not wait for an answer here. Call 112 now.</string>
+    <string name="this_sounds_like_an_emergency_do_not_wait_fo_f964">This sounds like an emergency. Do not wait for an answer here.</string>
     <string name="this_table_of_results">This table of results</string>
     <string name="this_trend">This trend</string>
     <string name="thorough">Thorough</string>
@@ -1005,6 +1177,9 @@
     <string name="too_easy_to_guess">Too easy to guess</string>
     <string name="too_much_text_for_a_qr_code">Too much text for a QR code</string>
     <string name="total_b259">Total</string>
+    <string name="touch_a_part_to_see_its_tests_parts_without">Touch a part to see its tests. Parts without a colour have no results yet.</string>
+    <string name="touch_the_microphone_to_ask">Touch the microphone to ask</string>
+    <string name="touch_the_microphone_to_ask_more">Touch the microphone to ask more</string>
     <string name="travel">travel</string>
     <string name="trend_charts">Trend charts</string>
     <string name="trends">Trends</string>
@@ -1016,6 +1191,7 @@
     <string name="turn_to_the_next_page">Turn to the next page</string>
     <string name="two_reports_are_needed">Two reports are needed</string>
     <string name="type_a_reading_and_watch_it_over_time">Type a reading and watch it over time</string>
+    <string name="type_instead">Type instead</string>
     <string name="type_to_confirm">Type %s to confirm.</string>
     <string name="understands_difficult_documents_and_question">Understands difficult documents and questions better, and takes about twice as long.</string>
     <string name="understands_more">%s understands more.</string>
@@ -1052,7 +1228,9 @@
     <string name="vitamins_and_iron">Vitamins and iron</string>
     <string name="waiting_for_a_connection">Waiting for a connection</string>
     <string name="waiting_for_the_ai">Waiting for Arnav AI</string>
+    <string name="waiting_for_the_other_phone">Waiting for the other phone</string>
     <string name="waiting_for_wi_fi">Waiting for Wi-Fi</string>
+    <string name="wants_to_sync">%s wants to sync</string>
     <string name="warn_days_before">Warn days before</string>
     <string name="was_due">Was due %s</string>
     <string name="was_given">Was given</string>
@@ -1065,6 +1243,8 @@
     <string name="what_does_the_test_measure_and_what_is_the_v">What does the test %1$s measure, and what is the value of %2$s?</string>
     <string name="what_for">What for</string>
     <string name="what_happens">What happens?</string>
+    <string name="what_improved">What improved</string>
+    <string name="what_improved_what_slipped_and_what_to_ask">What improved, what slipped and what to ask</string>
     <string name="what_is_it">What is it?</string>
     <string name="what_is_it_about">What is it about?</string>
     <string name="what_is_it_for">What is it for?</string>
@@ -1076,8 +1256,10 @@
     <string name="what_it_found">What it found</string>
     <string name="what_others_can_see">What others can see</string>
     <string name="what_should_be_prepared_for_the_next_visit">What should be prepared for the next visit?</string>
+    <string name="what_slipped">What slipped</string>
     <string name="what_stands_out_in_the_newest_lab_report">What stands out in the newest lab report?</string>
     <string name="what_the_ai_read_here">What Arnav AI read here</string>
+    <string name="what_to_ask">What to ask</string>
     <string name="what_uses_the_internet">What uses the internet</string>
     <string name="what_would_you_like_to_know">What would you like to know?</string>
     <string name="what_you_share_is_yours_to_judge">What you share is yours to judge</string>
@@ -1091,19 +1273,28 @@
     <string name="who_comes_first">Who comes first?</string>
     <string name="who_is_covered">Who is covered?</string>
     <string name="who_is_it_for">Who is it for?</string>
+    <string name="who_is_this_to_you">Who is this to you? %s</string>
+    <string name="who_is_to_you">Who is %s to you?</string>
     <string name="who_takes_it">Who takes it?</string>
+    <string name="who_takes_part">Who takes part</string>
     <string name="whole_family">Whole family</string>
     <string name="whole_picture">Whole picture</string>
     <string name="whose_is_it">Whose is it?</string>
     <string name="why_must_i_confirm_results">Why must I confirm results?</string>
+    <string name="wi_fi_settings">Wi-Fi settings</string>
     <string name="will_leave_healthvaults_encryption_whoever_r">%s will leave HealthVault’s encryption. Whoever receives it can keep and pass on a copy.</string>
     <string name="with_all_records_results_and_files">With all records, results and files</string>
     <string name="with_food">With food</string>
+    <string name="with_it_your_phone_understands_speech_withou">With it your phone understands speech without a network. Your voice stays on the phone.</string>
+    <string name="with_keep_both_phones_open">With %s. Keep both phones open.</string>
     <string name="within">%s within</string>
     <string name="within_lab_range">Within lab range</string>
     <string name="within_the_lab_range_both_times">Within the lab range both times</string>
+    <string name="within_the_range_both_times">Within the range both times</string>
     <string name="without_a_range">%s without a range</string>
+    <string name="without_the_camera_this_phone_can_show_a_cod">Without the camera this phone can show a code, and the other one scans it.</string>
     <string name="without_them_no_reminder_can_appear">Without them no reminder can appear</string>
+    <string name="without_this_permission_android_does_not_let">Without this permission Android does not let the two phones talk to each other. HealthVault uses it only while you sync.</string>
     <string name="works_without_internet">Works without internet</string>
     <string name="write_down_doses_that_were_given_and_dates_a">Write down doses that were given and dates a doctor has set for the next ones.</string>
     <string name="write_it">Write it</string>
@@ -1116,17 +1307,36 @@
     <string name="wrong_password_or_the_file_is_damaged">Wrong password, or the file is damaged.</string>
     <string name="years">Years</string>
     <string name="yes_confirm_all">Yes, confirm all</string>
+    <string name="yes_the_same_person">Yes, the same person</string>
     <string name="yesterday">Yesterday</string>
     <string name="you_are_looking_at_an_invented_family">You are looking at an invented family</string>
     <string name="you_can_also_share_a_pdf_from_any_app_straig">You can also share a PDF from any app straight to HealthVault.</string>
     <string name="you_can_ask_as_soon_as_the_download_is_done">You can ask as soon as the download is done.</string>
     <string name="you_can_leave_the_app_or_lock_the_phone_the_fcd3">You can leave the app or lock the phone. The download goes on, and this page shows how far it is.</string>
+    <string name="you_can_still_type_a_question_and_have_the_a">You can still type a question and have the answer read aloud.</string>
     <string name="you_have_the_newest_version">You have the newest version</string>
     <string name="your_familys_health_records_together_at_last">Your family’s health records, together at last</string>
+    <string name="your_phone_fetches_it_from_its_own_speech_se">Your phone fetches it from its own speech service. It is needed once.</string>
     <string name="your_privacy">Your privacy</string>
+    <plurals name="all_doses_taken">
+        <item quantity="one">The dose of today is taken</item>
+        <item quantity="other">All %d doses taken</item>
+    </plurals>
+    <plurals name="and_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
     <plurals name="check_results">
         <item quantity="one">Check %d result</item>
         <item quantity="other">Check %d results</item>
+    </plurals>
+    <plurals name="checks_are_overdue">
+        <item quantity="one">%d check is overdue</item>
+        <item quantity="other">%d checks are overdue</item>
+    </plurals>
+    <plurals name="checks_in_the_next_30_days">
+        <item quantity="one">%d check in the next 30 days</item>
+        <item quantity="other">%d checks in the next 30 days</item>
     </plurals>
     <plurals name="confirm_results">
         <item quantity="one">Confirm %d result</item>
@@ -1192,6 +1402,10 @@
         <item quantity="one">in %d day</item>
         <item quantity="other">in %d days</item>
     </plurals>
+    <plurals name="latest_results_are_outside_their_laboratorys">
+        <item quantity="one">%d latest result is outside its laboratory\'s range</item>
+        <item quantity="other">%d latest results are outside their laboratory\'s range</item>
+    </plurals>
     <plurals name="latest_results_are_outside_their_labs_range">
         <item quantity="one">%d latest result is outside its lab’s range</item>
         <item quantity="other">%d latest results are outside their lab’s range</item>
@@ -1236,6 +1450,14 @@
         <item quantity="one">%d open claim</item>
         <item quantity="other">%d open claims</item>
     </plurals>
+    <plurals name="outside">
+        <item quantity="one">%d outside</item>
+        <item quantity="other">%d outside</item>
+    </plurals>
+    <plurals name="outside_their_range">
+        <item quantity="one">%d outside its range</item>
+        <item quantity="other">%d outside their range</item>
+    </plurals>
     <plurals name="pages">
         <item quantity="one">%d page</item>
         <item quantity="other">%d pages</item>
@@ -1256,6 +1478,14 @@
         <item quantity="one">%d paused or finished</item>
         <item quantity="other">%d paused or finished</item>
     </plurals>
+    <plurals name="people_are_left_out_because_one_of_the_phone">
+        <item quantity="one">%d person is left out, because one of the phones has them locked or not chosen.</item>
+        <item quantity="other">%d people are left out, because one of the phones has them locked or not chosen.</item>
+    </plurals>
+    <plurals name="people_with_a_pin_of_their_own_are_left_out">
+        <item quantity="one">%d person with a PIN of their own is left out until you open them.</item>
+        <item quantity="other">%d people with a PIN of their own are left out until you open them.</item>
+    </plurals>
     <plurals name="reading_documents">
         <item quantity="one">Reading %d document</item>
         <item quantity="other">Reading %d documents</item>
@@ -1263,6 +1493,10 @@
     <plurals name="reading_records">
         <item quantity="one">Reading %d record</item>
         <item quantity="other">Reading %d records</item>
+    </plurals>
+    <plurals name="readings_from_home">
+        <item quantity="one">%d reading from home</item>
+        <item quantity="other">%d readings from home</item>
     </plurals>
     <plurals name="records">
         <item quantity="one">Record</item>
@@ -1280,6 +1514,18 @@
         <item quantity="one">%d result is marked for a closer look. Have you compared it with the report?</item>
         <item quantity="other">%d results are marked for a closer look. Have you compared them with the report?</item>
     </plurals>
+    <plurals name="results_came_closer_to_the_range_this_labora">
+        <item quantity="one">%d result came closer to the range this laboratory prints, or into it.</item>
+        <item quantity="other">%d results came closer to the range this laboratory prints, or into it.</item>
+    </plurals>
+    <plurals name="results_moved_away_from_the_range_this_labor">
+        <item quantity="one">%d result moved away from the range this laboratory prints.</item>
+        <item quantity="other">%d results moved away from the range this laboratory prints.</item>
+    </plurals>
+    <plurals name="results_one_story">
+        <item quantity="one">%d result, one story</item>
+        <item quantity="other">%d results, one story</item>
+    </plurals>
     <plurals name="results_outside_the_labs_ranges">
         <item quantity="one">%d result outside the lab’s range</item>
         <item quantity="other">%d results outside the lab’s ranges</item>
@@ -1287,6 +1533,10 @@
     <plurals name="results_to_check">
         <item quantity="one">%d result to check</item>
         <item quantity="other">%d results to check</item>
+    </plurals>
+    <plurals name="results_to_confirm">
+        <item quantity="one">%d result to confirm</item>
+        <item quantity="other">%d results to confirm</item>
     </plurals>
     <plurals name="results_use_another_unit_that_cannot_be_conv">
         <item quantity="one">%d result uses another unit that cannot be converted safely, so it is not on the chart.</item>
@@ -1308,9 +1558,21 @@
         <item quantity="one">Show all %d</item>
         <item quantity="other">Show all %d</item>
     </plurals>
+    <plurals name="show_more">
+        <item quantity="one">Show %d more</item>
+        <item quantity="other">Show %d more</item>
+    </plurals>
+    <plurals name="still_outside_the_range">
+        <item quantity="one">%d still outside the range</item>
+        <item quantity="other">%d still outside the range</item>
+    </plurals>
     <plurals name="tests">
         <item quantity="one">Test</item>
         <item quantity="other">Tests</item>
+    </plurals>
+    <plurals name="tests_073a">
+        <item quantity="one">%d test</item>
+        <item quantity="other">%d tests</item>
     </plurals>
     <plurals name="tests_are_on_both_reports">
         <item quantity="one">%d test is on both reports</item>
@@ -1319,6 +1581,10 @@
     <plurals name="tests_on_record">
         <item quantity="one">%d test on record</item>
         <item quantity="other">%d tests on record</item>
+    </plurals>
+    <plurals name="things_are_open_this_week">
+        <item quantity="one">%d thing is open this week</item>
+        <item quantity="other">%d things are open this week</item>
     </plurals>
     <plurals name="times_a_day">
         <item quantity="one">%d time a day</item>
@@ -1336,6 +1602,10 @@
         <item quantity="one">%d updated</item>
         <item quantity="other">%d updated</item>
     </plurals>
+    <plurals name="values">
+        <item quantity="one">%d value</item>
+        <item quantity="other">%d values</item>
+    </plurals>
     <plurals name="visits">
         <item quantity="one">%d visit</item>
         <item quantity="other">%d visits</item>
@@ -1343,6 +1613,10 @@
     <plurals name="wait_seconds">
         <item quantity="one">Wait %d second</item>
         <item quantity="other">Wait %d seconds</item>
+    </plurals>
+    <plurals name="within_the_range_both_times">
+        <item quantity="one">%d within the range both times</item>
+        <item quantity="other">%d within the range both times</item>
     </plurals>
     <plurals name="wrong_pin_tries_left">
         <item quantity="one">Wrong PIN. %d try left</item>

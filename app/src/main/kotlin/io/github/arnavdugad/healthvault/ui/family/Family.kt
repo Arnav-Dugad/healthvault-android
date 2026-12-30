@@ -55,6 +55,10 @@ import io.github.arnavdugad.healthvault.ui.theme.meaning
 import io.github.arnavdugad.healthvault.ui.visits.dial
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -64,10 +68,16 @@ import javax.inject.Inject
 data class FamilyState(val audience: Audience, val labs: List<LabResult>, val documents: List<Document>, val meds: List<Medication>, val visits: List<Appointment>, val facts: List<Fact>, val contacts: List<EmergencyContact>, val doctors: List<Doctor>, val measures: List<Measurement>)
 
 @HiltViewModel
-class FamilyVm @Inject constructor(@ApplicationContext private val context: android.content.Context, private val people: People, private val labs: LabDao, private val docs: DocumentDao, private val careDao: CareDao, private val eraser: PersonEraser, private val mind: Mind, private val lock: AppLock, messages: Messages) : Vm(messages) {
+class FamilyVm @Inject constructor(@ApplicationContext private val context: android.content.Context, private val people: People, private val labs: LabDao, private val docs: DocumentDao, private val careDao: CareDao, private val care: Care, private val eraser: PersonEraser, private val mind: Mind, private val lock: AppLock, messages: Messages) : Vm(messages) {
     private data class A(val a: Audience, val l: List<LabResult>, val d: List<Document>, val m: List<Medication>, val v: List<Appointment>)
     /** Everybody who is visible, whoever is selected at the moment. */
     val state = combine(people.now.flatMapLatest { a -> combine(labs.confirmed(a.visibleIds), docs.all(a.visibleIds), careDao.medications(a.visibleIds), careDao.appointments(a.visibleIds), labs.measurements(a.visibleIds)) { l, d, m, v, x -> A(a, l, d, m, v) to x } }, people.facts, people.contacts, careDao.doctors()) { (x, ms), f, c, dr -> FamilyState(x.a, x.l, x.d, x.m, x.v, f, c, dr, ms) }.keep()
+    /** Turns over at midnight, and keeps "missed" honest while the screen stays open. */
+    private val tick = flow { while (true) { emit(LocalDate.now()); delay(30_000) } }
+    private data class B(val vaccines: List<Vaccination>, val log: List<Dose>, val waiting: List<Waiting>)
+    /** What is open today, for everybody who is visible. */
+    val days = combine(state.filterNotNull(), people.now.flatMapLatest { a -> combine(careDao.vaccinations(a.visibleIds), careDao.doses(LocalDate.now().toEpochDay() - 7, LocalDate.now().toEpochDay() + 1), labs.waiting(a.visibleIds), ::B) }, tick) { s, b, today -> s.audience.visible.associate { p -> p.id to personDay(p.id, today, s.meds, b.log, b.vaccines, s.visits, s.labs, s.documents, b.waiting) } }.flowOn(Dispatchers.Default).keep()
+    fun log(d: DueDose, s: DoseState?) = act { care.log(d, s) }
     val on = mind.on.keep(); val live = MutableStateFlow<Pair<String, Reply>?>(null); private var writing: Job? = null
     /** Changes whenever something changes that an overview would mention. */
     fun key(s: FamilyState, id: String) = mind.key(s.labs.filter { it.profileId == id }) + "-" + listOf(s.meds.filter { it.profileId == id && it.running }.map { it.name + it.strength + it.plan }, s.facts.filter { it.profileId == id }.map { it.title + it.detail }, s.visits.filter { it.profileId == id && it.state == VisitState.PLANNED }.map { it.title + it.at }).hashCode().toString(16)
@@ -88,23 +98,19 @@ class FamilyVm @Inject constructor(@ApplicationContext private val context: andr
 
 @Composable
 fun FamilyScreen(vm: FamilyVm = hiltViewModel()) {
-    val s = vm.state.collectAsStateWithLifecycle().value; val nav = LocalNav.current; val c = LocalContext.current; var unlock by remember { mutableStateOf<Profile?>(null) }; val now = System.currentTimeMillis()
+    val s = vm.state.collectAsStateWithLifecycle().value; val nav = LocalNav.current; val c = LocalContext.current; var unlock by remember { mutableStateOf<Profile?>(null) }; val days by vm.days.collectAsStateWithLifecycle(); var day by rememberSaveable { mutableStateOf<String?>(null) }
     Screen(stringResource(R.string.family), actions = { RoundButton(R.drawable.ic_user_plus, stringResource(R.string.add_a_person)) { nav.go(PersonEdit()) } }) {
         if (s == null) { items(3) { Skeleton(height = 150.dp) }; return@Screen }
+        if (s.audience.visible.size > 1) days?.let { d -> item("today") { FamilyToday(d.values.toList()) } }
         items(s.audience.everyone.size, { s.audience.everyone[it].id }) { i -> val p = s.audience.everyone[i]
             if (s.audience[p.id] == null) Panel(Modifier.fillMaxWidth(), onClick = { unlock = p }) { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(60.dp).clip(CircleShape).background(cs.surfaceContainerHighest), Alignment.Center) { Icon(R.drawable.ic_lock, tint = cs.onSurfaceVariant) }; Column(Modifier.weight(1f).padding(start = 16.dp)) { Text(p.name, style = ty.titleLarge); Text(stringResource(R.string.has_a_pin_of_their_own_tap_to_open), style = ty.bodySmall, color = cs.onSurfaceVariant) } } }
-            else Panel(Modifier.fillMaxWidth(), onClick = { nav.go(PersonView(p.id)) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) { Avatar(p, 60.dp); Column(Modifier.weight(1f).padding(start = 16.dp)) { Text(p.name, style = ty.titleLarge); Text(listOfNotNull(text(p.relation.res), p.birthDay?.let { Format.age(c, it) }, p.bloodGroup).joinToString(" · "), style = ty.bodySmall, color = cs.onSurfaceVariant) }; if (p.locked) RoundButton(R.drawable.ic_lock_open, stringResource(R.string.hide_again)) { vm.hide(p) } }
-                val docs = s.documents.count { it.profileId == p.id }; val meds = s.meds.count { it.profileId == p.id && it.running }; val latest = s.labs.filter { it.profileId == p.id }.groupBy { it.seriesKey }.map { it.value.first() }; val next = s.visits.firstOrNull { it.profileId == p.id && it.state == VisitState.PLANNED && it.at > now }
-                Row(Modifier.fillMaxWidth().padding(top = 16.dp)) { Count(docs, pluralStringResource(R.plurals.records, docs, docs), Modifier.weight(1f)); Count(latest.size, pluralStringResource(R.plurals.tests, latest.size, latest.size), Modifier.weight(1f)); Count(meds, pluralStringResource(R.plurals.medicines, meds, meds), Modifier.weight(1f)) }
-                val alert = s.facts.filter { it.profileId == p.id && it.kind == FactKind.ALLERGY }; if (alert.isNotEmpty()) Row(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) { Icon(R.drawable.ic_alert, tint = cs.tertiary, size = 18.dp); Text(stringResource(R.string.allergies_81f0, alert.joinToString { it.title }), style = ty.bodySmall, color = cs.tertiary) }
-                if (next != null) Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) { Icon(R.drawable.ic_calendar, tint = cs.onSurfaceVariant, size = 18.dp); Text("${next.title}, ${Format.dateTime(c, next.at)}", style = ty.bodySmall, color = cs.onSurfaceVariant) }
-            } }
+            else days?.get(p.id)?.let { d -> PersonCard(p, s, d, i, { nav.go(PersonView(p.id)) }, { day = p.id }, vm::log) { vm.hide(p) } } ?: Skeleton(height = 170.dp)
+        }
         item("add") { SoftButton(stringResource(R.string.add_a_person), Modifier.fillMaxWidth(), R.drawable.ic_user_plus) { nav.go(PersonEdit()) } }
     }
     unlock?.let { p -> ProfilePin(p, vm, { unlock = null }) }
+    s?.audience?.get(day)?.let { p -> days?.get(p.id)?.let { d -> DaySheet(p, d, nav, { day = null }, vm::log) } }
 }
-@Composable private fun Count(n: Int, label: String, modifier: Modifier) = Column(modifier) { Text("$n", style = ty.headlineSmall.digits); Text(label, style = ty.labelMedium, color = cs.onSurfaceVariant) }
 
 @Composable private fun ProfilePin(p: Profile, vm: FamilyVm, close: () -> Unit) { var pin by remember { mutableStateOf("") }; var wrong by remember { mutableIntStateOf(0) }; val no = stringResource(R.string.that_pin_is_not_right)
     LaunchedEffect(pin) { if (pin.length == PIN_LENGTH) { if (vm.open(p, pin)) close() else { wrong++; pin = ""; if (wrong % 5 == 0) kotlinx.coroutines.delay(20_000) } } }
@@ -120,7 +126,7 @@ fun PersonScreen(r: PersonView, vm: FamilyVm = hiltViewModel()) {
         val bmi = s.measures.firstOrNull { it.profileId == p.id && it.kind == MeasureKind.WEIGHT }; val doctor = s.doctors.firstOrNull { it.id == p.primaryDoctorId }
         item("head") { Column(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) { Avatar(p, 104.dp); Text(p.name, Modifier.padding(top = 14.dp), style = ty.headlineLarge); Text(listOfNotNull(text(p.relation.res), p.birthDay?.let { Format.age(c, it) }, p.sex?.let { text(it.res) }).joinToString(" · "), color = cs.onSurfaceVariant, style = ty.bodyMedium) } }
         item("go") { Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), Arrangement.spacedBy(10.dp)) { @Composable fun quick(i: Int, t: String, f: () -> Unit) = Panel(Modifier.weight(1f), onClick = f, padding = PaddingValues(vertical = 14.dp, horizontal = 6.dp)) { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { Icon(i, tint = cs.primary); Text(t, Modifier.padding(top = 6.dp), style = ty.labelMedium, maxLines = 1) } }
-            quick(R.drawable.ic_history, stringResource(R.string.timeline)) { nav.go(Timeline(p.id)) }; quick(R.drawable.ic_report, stringResource(R.string.pdf)) { nav.go(Summary(p.id)) }; quick(R.drawable.ic_compare, stringResource(R.string.compare)) { nav.go(Compare(p.id)) }; quick(R.drawable.ic_emergency, stringResource(R.string.card)) { nav.go(Emergency(p.id)) } } }
+            quick(R.drawable.ic_body, stringResource(R.string.body_map)) { vm.select(p); nav.go(Body(p.id)) }; quick(R.drawable.ic_history, stringResource(R.string.timeline)) { nav.go(Timeline(p.id)) }; quick(R.drawable.ic_report, stringResource(R.string.pdf)) { nav.go(Summary(p.id)) }; quick(R.drawable.ic_compare, stringResource(R.string.compare)) { nav.go(Compare(p.id)) }; quick(R.drawable.ic_emergency, stringResource(R.string.card)) { nav.go(Emergency(p.id)) } } }
         val key = vm.key(s, p.id); val brief = p.brief; val reply = live?.takeIf { it.first == p.id }?.second
         if (on == true && (s.labs.any { it.profileId == p.id } || s.meds.any { it.profileId == p.id } || s.facts.any { it.profileId == p.id }) || brief != null) item("ai") { MindPanel(stringResource(R.string.overview), brief?.text.orEmpty(), reply, brief?.model.orEmpty(), nav, stale = brief?.key != key, again = if (on == true) ({ vm.overview(p, key) }) else null) }
         val latest = s.labs.filter { it.profileId == p.id }.groupBy { it.seriesKey }.map { it.value.first() }; val out = latest.filter { it.rangeStatus == RangeStatus.ABOVE || it.rangeStatus == RangeStatus.BELOW }

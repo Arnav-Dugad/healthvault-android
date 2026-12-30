@@ -180,6 +180,10 @@ data class SearchHit(val type: RecordType, val refId: String, val profileId: Str
     @Query("SELECT * FROM claim") suspend fun claims(): List<Claim>
     @Query("SELECT * FROM event") suspend fun events(): List<HealthEvent>
     @Query("SELECT * FROM emergency") suspend fun emergencies(): List<EmergencyCard>
+    @Query("SELECT * FROM gone") suspend fun gone(): List<Gone>
+    @Query("DELETE FROM gone WHERE id IN (:ids)") suspend fun back(ids: List<String>)
+    @Query("DELETE FROM dose WHERE id IN (:ids)") suspend fun dropDoses(ids: List<String>)
+    @Query("DELETE FROM lab WHERE id IN (:ids) AND status = 'PENDING'") suspend fun dropWaiting(ids: List<String>)
     @Upsert suspend fun putProfiles(l: List<Profile>)
     @Upsert suspend fun putFacts(l: List<Fact>)
     @Upsert suspend fun putContacts(l: List<EmergencyContact>)
@@ -201,7 +205,7 @@ data class SearchHit(val type: RecordType, val refId: String, val profileId: Str
 }
 
 @Database(version = HealthDb.VERSION, exportSchema = true, entities = [Profile::class, Fact::class, EmergencyContact::class, Document::class, Page::class, LabResult::class, TestAlias::class, Measurement::class, Medication::class, Dose::class,
-    Doctor::class, Appointment::class, Vaccination::class, Expense::class, Policy::class, Claim::class, HealthEvent::class, EmergencyCard::class, SearchRow::class])
+    Doctor::class, Appointment::class, Vaccination::class, Expense::class, Policy::class, Claim::class, HealthEvent::class, EmergencyCard::class, SearchRow::class, Gone::class])
 @TypeConverters(Converters::class)
 abstract class HealthDb : RoomDatabase() {
     abstract fun profiles(): ProfileDao
@@ -212,8 +216,18 @@ abstract class HealthDb : RoomDatabase() {
     abstract fun search(): SearchDao
     abstract fun dump(): DumpDao
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         /** Every schema change adds one here. There is no destructive fallback: records are never thrown away to upgrade. */
-        val MIGRATIONS: Array<Migration> = arrayOf(object : Migration(1, 2) { override fun migrate(db: SupportSQLiteDatabase) { db.execSQL("ALTER TABLE profile ADD COLUMN brief TEXT"); db.execSQL("ALTER TABLE document ADD COLUMN insight TEXT"); db.execSQL("ALTER TABLE page ADD COLUMN seen TEXT") } })
+        val MIGRATIONS: Array<Migration> = arrayOf(object : Migration(1, 2) { override fun migrate(db: SupportSQLiteDatabase) { db.execSQL("ALTER TABLE profile ADD COLUMN brief TEXT"); db.execSQL("ALTER TABLE document ADD COLUMN insight TEXT"); db.execSQL("ALTER TABLE page ADD COLUMN seen TEXT") } },
+            object : Migration(2, 3) { override fun migrate(db: SupportSQLiteDatabase) { db.execSQL("CREATE TABLE IF NOT EXISTS `gone` (`id` TEXT NOT NULL, `at` INTEGER NOT NULL, PRIMARY KEY(`id`))"); TRIGGERS.forEach(db::execSQL) } })
+        /**
+         * Every deletion leaves a mark, whichever way it happens. Results nobody has confirmed are replaced all the time and leave none,
+         * and neither do the doses of a medicine that is deleted with them.
+         */
+        val TRIGGERS: List<String> = listOf("document", "lab", "measurement", "medication", "dose", "doctor", "appointment", "vaccination", "expense", "policy", "claim", "event", "fact", "contact").map { t ->
+            val only = when (t) { "lab" -> "WHEN OLD.status != 'PENDING' "; "dose" -> "WHEN EXISTS (SELECT 1 FROM medication WHERE id = OLD.medicationId) "; else -> "" }
+            "CREATE TRIGGER IF NOT EXISTS gone_$t AFTER DELETE ON `$t` ${only}BEGIN INSERT OR REPLACE INTO gone(id, at) VALUES (OLD.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END"
+        }
+        val MARKS = object : Callback() { override fun onCreate(db: SupportSQLiteDatabase) = TRIGGERS.forEach(db::execSQL) }
     }
 }

@@ -68,12 +68,13 @@ class Reminders @Inject constructor(@ApplicationContext private val context: Con
         val now = Instant.now(); val zone = ZoneId.systemDefault()
         val times = ArrayList<Long>()
         val taken = care.doseList(LocalDate.now().toEpochDay(), LocalDate.now().plusDays(2).toEpochDay()).map { it.id }.toSet()
-        for (m in care.active()) if (m.reminders && !m.asNeeded) {
+        val quiet = settings.now().quiet
+        for (m in care.active()) if (m.profileId in quiet) continue else if (m.reminders && !m.asNeeded) {
             var at = now
             // A dose that was taken early needs no alarm.
             for (i in 0 until 12) { val n = m.plan.next(at, zone) ?: break; val local = n.first.atZone(zone); val planned = local.toLocalDate(); if (io.github.arnavdugad.healthvault.core.meds.DoseKey.of(m.id, planned, n.second.minute) !in taken) { times += n.first.toEpochMilli(); break }; at = n.first }
         }
-        care.planned(now.toEpochMilli()).forEach { a -> (a.at - a.remindBefore * 60_000L).let { if (it > now.toEpochMilli()) times += it } }
+        care.planned(now.toEpochMilli()).filter { it.profileId !in quiet }.forEach { a -> (a.at - a.remindBefore * 60_000L).let { if (it > now.toEpochMilli()) times += it } }
         settings.now().snoozes.mapNotNull { it.substringAfterLast('@').toLongOrNull() }.filter { it > now.toEpochMilli() }.let(times::addAll)
         val intent = alarmIntent()
         val next = times.minOrNull()
@@ -89,14 +90,14 @@ class Reminders @Inject constructor(@ApplicationContext private val context: Con
         val days = listOf(now.toLocalDate().minusDays(1), now.toLocalDate())
         val log = care.doseList(days[0].toEpochDay(), days[1].toEpochDay())
         val snoozed = p.snoozes.associate { it.substringBeforeLast('@') to (it.substringAfterLast('@').toLongOrNull() ?: 0L) }
-        val open = days.flatMap { dosesOn(it, care.active().filter { m -> m.reminders }, log, now) }.filter { it.state == null }
+        val open = days.flatMap { dosesOn(it, care.active().filter { m -> m.reminders && m.profileId !in p.quiet }, log, now) }.filter { it.state == null }
         for (d in open) {
             val again = snoozed[d.id]
             val due = if (again != null) again <= ms else d.at <= now && d.at > now.minusMinutes(60)
             if (due && !(again == null && isShown(d.id))) showDose(d.medication, d.id, d.day, d.minute, d.amount, people[d.medication.profileId], p.notifyDetails)
         }
         if (snoozed.any { it.value <= ms }) settings.update { s -> s.copy(snoozes = s.snoozes.filter { (it.substringAfterLast('@').toLongOrNull() ?: 0) > ms }.toSet()) }
-        for (a in care.planned(ms - 60_000)) if (a.at - a.remindBefore * 60_000L <= ms && !isShown("visit" + a.id) && shownOnce.add(a.id + a.at)) showVisit(a, people[a.profileId], p.notifyDetails)
+        for (a in care.planned(ms - 60_000)) if (a.profileId !in p.quiet && a.at - a.remindBefore * 60_000L <= ms && !isShown("visit" + a.id) && shownOnce.add(a.id + a.at)) showVisit(a, people[a.profileId], p.notifyDetails)
         reschedule()
     }
     private val shownOnce = HashSet<String>()
@@ -130,10 +131,10 @@ class Reminders @Inject constructor(@ApplicationContext private val context: Con
 
     /** Once a day: refills, vaccines, renewals and follow-ups. One quiet notification with counts, never names. */
     suspend fun digest() {
-        val today = LocalDate.now(); var n = 0
-        care.active().filter { it.running && it.stock != null }.forEach { m -> m.plan.lastsUntil(m.stock!!, today)?.let { if (it <= today.plusDays(m.refillDays.toLong())) n++ } }
-        n += care.vaccinesDue().count { it.dueDay!! in today.toEpochDay() - 1..today.toEpochDay() + 7 }
-        n += money.policyList().count { p -> p.endDay?.let { it - today.toEpochDay() in 0..p.remindDays.toLong() } == true }
+        val today = LocalDate.now(); var n = 0; val quiet = settings.now().quiet
+        care.active().filter { it.profileId !in quiet && it.running && it.stock != null }.forEach { m -> m.plan.lastsUntil(m.stock!!, today)?.let { if (it <= today.plusDays(m.refillDays.toLong())) n++ } }
+        n += care.vaccinesDue().count { it.profileId !in quiet && it.dueDay!! in today.toEpochDay() - 1..today.toEpochDay() + 7 }
+        n += money.policyList().count { p -> (p.profileIds.isEmpty() || p.profileIds.any { it !in quiet }) && p.endDay?.let { it - today.toEpochDay() in 0..p.remindDays.toLong() } == true }
         if (n > 0 && settings.now().seenDigest != today.toEpochDay()) {
             settings.update { it.copy(seenDigest = today.toEpochDay()) }
             val t = context.getString(R.string.refills_vaccines_or_renewals_need_a_look)

@@ -149,8 +149,7 @@ class Backup @Inject constructor(@ApplicationContext private val context: Contex
                 val here = if (mode == RestoreMode.REPLACE) { wipe(); Snapshot() } else snapshot()
                 val (plan, rep) = Merge.plan(here, incoming); report = rep
                 val s = Merge.clean(plan, here.profiles.map { it.id }.toSet(), here.documents.map { it.id }.toSet(), here.medications.map { it.id }.toSet(), here.policies.map { it.id }.toSet())
-                with(db.dump()) { putProfiles(s.profiles); putDocuments(s.documents); putPages(s.pages); putFacts(s.facts); putContacts(s.contacts); putLabs(s.labs); putAliases(s.aliases); putMeasurements(s.measurements); putMedications(s.medications); putDoses(s.doses); putDoctors(s.doctors)
-                    putAppointments(s.appointments); putVaccinations(s.vaccinations); putExpenses(s.expenses); putPolicies(s.policies); putClaims(s.claims); putEvents(s.events); putEmergencies(s.emergencies) }
+                put(s)
                 index.rebuild()
             }
         } catch (e: Throwable) { renamed.values.forEach(vault::delete); throw e }
@@ -160,5 +159,8 @@ class Backup @Inject constructor(@ApplicationContext private val context: Contex
         return report
     }
 
-    private suspend fun wipe() { listOf("search", "emergency", "event", "claim", "policy", "expense", "vaccination", "appointment", "doctor", "dose", "medication", "measurement", "alias", "lab", "page", "document", "contact", "fact", "profile").forEach { db.openHelper.writableDatabase.execSQL("DELETE FROM $it") } }
+    /** Writes rows as they are, in an order in which nothing points to something that is not there yet. */
+    suspend fun put(s: Snapshot) { with(db.dump()) { putProfiles(s.profiles); putDocuments(s.documents); putPages(s.pages); putFacts(s.facts); putContacts(s.contacts); putLabs(s.labs); putAliases(s.aliases); putMeasurements(s.measurements); putMedications(s.medications); putDoses(s.doses); putDoctors(s.doctors)
+                    putAppointments(s.appointments); putVaccinations(s.vaccinations); putExpenses(s.expenses); putPolicies(s.policies); putClaims(s.claims); putEvents(s.events); putEmergencies(s.emergencies) } }
+    private suspend fun wipe() { listOf("search", "emergency", "event", "claim", "policy", "expense", "vaccination", "appointment", "doctor", "dose", "medication", "measurement", "alias", "lab", "page", "document", "contact", "fact", "profile", "gone").forEach { db.openHelper.writableDatabase.execSQL("DELETE FROM $it") } }
 }

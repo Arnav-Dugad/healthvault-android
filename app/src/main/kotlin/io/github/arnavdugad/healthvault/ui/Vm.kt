@@ -9,6 +9,7 @@ import io.github.arnavdugad.healthvault.core.crypto.WrongKeyException
 import io.github.arnavdugad.healthvault.data.repo.UnsupportedFileException
 import io.github.arnavdugad.healthvault.data.vault.LowStorageException
 import io.github.arnavdugad.healthvault.data.vault.TooLargeException
+import io.github.arnavdugad.healthvault.data.sync.*
 import io.github.arnavdugad.healthvault.pdf.PdfUnreadable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +41,12 @@ fun problem(c: Context, e: Throwable): String = when (e) {
     is WrongKeyException -> c.getString(R.string.wrong_password_or_the_file_is_damaged)
     is io.github.arnavdugad.healthvault.data.backup.NewerBackupException -> c.getString(R.string.this_backup_comes_from_a_newer_version_updat)
     is io.github.arnavdugad.healthvault.data.backup.DamagedBackupException -> c.getString(R.string.this_backup_is_damaged_or_incomplete)
+    is NotReachedException -> c.getString(R.string.the_other_phone_cannot_be_reached_put_both_p)
+    is io.github.arnavdugad.healthvault.core.crypto.StrangerException -> c.getString(R.string.that_code_is_no_longer_valid_show_a_new_one)
+    is DeclinedException -> c.getString(R.string.the_other_phone_did_not_agree_nothing_was_se)
+    is OtherVersionException -> if (e.older) c.getString(R.string.the_other_phone_has_an_older_version_of_heal) else c.getString(R.string.the_other_phone_has_a_newer_version_of_healt)
+    is java.net.SocketTimeoutException -> c.getString(R.string.the_other_phone_stopped_answering_nothing_wa)
+    is java.net.SocketException, is java.io.EOFException -> c.getString(R.string.the_connection_was_lost_nothing_was_changed)
     else -> c.getString(R.string.that_did_not_work_please_try_again)
 }
 

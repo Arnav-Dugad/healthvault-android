@@ -18,6 +18,7 @@ def unxml(s):
     s = re.sub(r"\\n", "\n", s); s = re.sub(r"\\(.)", r"\1", s); return unescape(s)
 def numbered(s):
     # "%s of %s" needs "%1$s of %2$s", which Android asks for.
+    if re.search(r"%(\d\$)?[sd]", s) and re.search(r"%(?!(\d\$)?[sd]|%)", s.replace("%%", "")): sys.exit(f"A lone percent sign next to a placeholder crashes; pass it with the argument: {s}")
     if len(re.findall(r"%[sd]", s)) < 2: return s
     n = [0]
     def f(m): n[0] += 1; return f"%{n[0]}${m.group(1)}"

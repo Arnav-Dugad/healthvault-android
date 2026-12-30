@@ -4,7 +4,7 @@
 
 | Module | Holds | Depends on Android |
 |---|---|---|
-| `:core` | Lab report parser, units and ranges, dates, search queries, dose plans, page finder, prompts for the model and the checks on its answers, encryption and backup formats | No, so its tests run in seconds |
+| `:core` | Lab report parser, units and ranges, dates, search queries, dose plans, page finder, prompts for the model and the checks on its answers, words for reading aloud, encryption, backup and sync formats | No, so its tests run in seconds |
 | `:app` | Database, files, OCR, camera, reminders, updates and all screens | Yes |
 
 ## How a screen works
@@ -14,6 +14,8 @@ Each screen has a view model that extends `Vm`. State comes down as one `StateFl
 | Package in `:app` | Job |
 |---|---|
 | `data/db`, `data/repo`, `data/vault`, `data/backup` | Tables, repositories, encrypted files, backup and restore |
+| `data/sync` | Two phones comparing notes: `SyncRules` decides, `Sync` carries it out |
+| `voice` | Listening and speaking with what the phone has offline |
 | `security` | Keys, app lock, biometrics, erasing |
 | `scan`, `ocr`, `pdf` | Camera and page making, text recognition, PDF drawing |
 | `reminders`, `widget`, `update` | Alarms and notifications, home screen widgets, app updates |
@@ -44,4 +46,12 @@ Each screen has a view model that extends `Vm`. State comes down as one `StateFl
 - **A lab report is not summarised before its results are confirmed.** A small model once called a normal value low in an unchecked report.
 - **Questions go before reading.** Documents are read in the background; a question interrupts that at once.
 - **The model may crash the graphics driver.** The attempt is written down before it starts. If the app did not come back from it, the processor is used from then on.
+- **A curve inside an answer is not drawn by the model.** The model cites a record. If that record has a series, the screen puts its confirmed values under the sentence.
+- **Talking changes the way in and out, not the answer.** The question goes the same way as a typed one, with a request for a short answer. Only the checked text is spoken, one sentence at a time, so the screen can mark it.
+- **The body map rates nothing.** `Place` sorts tests by the part of the body they belong to, and a part takes the colour of what the laboratories printed. Going back in time leaves out later results.
+- **Sync is a merge, not a copy.**
+  1. One phone shows a QR code with its address and a secret for this meeting. The other connects, and both prove that they know the secret (`Link`).
+  2. They exchange who they have. The user says who is the same person and what may be shared; the other phone agrees.
+  3. Each sends its version. The newer change wins, a confirmed result beats an open one, and what was deleted here stays deleted unless it was changed over there later. Nothing is deleted on the other phone.
+  4. Files follow, each under a new key of the receiving phone. The database changes in one transaction at the end, so a broken connection leaves everything as it was.
 - **Texts live in `strings.xml`,** written by `tools/strings.py` from calls such as `tr("Text")`. The interface is English only.

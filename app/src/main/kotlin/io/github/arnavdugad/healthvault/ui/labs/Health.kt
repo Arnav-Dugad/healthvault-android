@@ -20,6 +20,7 @@ import io.github.arnavdugad.healthvault.data.db.*
 import io.github.arnavdugad.healthvault.data.repo.*
 import io.github.arnavdugad.healthvault.export.Exporter
 import io.github.arnavdugad.healthvault.ui.*
+import io.github.arnavdugad.healthvault.ui.body.BodyCard
 import io.github.arnavdugad.healthvault.ui.components.*
 import io.github.arnavdugad.healthvault.ui.records.Line
 import kotlinx.coroutines.flow.combine
@@ -31,7 +32,8 @@ import javax.inject.Inject
 data class HealthState(val audience: Audience, val labs: List<LabResult>, val measures: List<Measurement>, val documents: Map<String, Document>)
 
 @HiltViewModel
-class HealthVm @Inject constructor(private val labs: Labs, documents: Documents, private val people: People, private val exporter: Exporter, private val share: Share, messages: Messages) : Vm(messages) {
+class HealthVm @Inject constructor(private val labs: Labs, documents: Documents, private val people: People, private val exporter: Exporter, private val share: Share, mind: io.github.arnavdugad.healthvault.ai.Mind, messages: Messages) : Vm(messages) {
+    val on = mind.on.keep()
     val state = combine(people.now, labs.confirmed, labs.measurements, documents.all) { a, l, m, d -> HealthState(a, l, m, d.associateBy { it.id }) }.keep()
     fun choose(p: Profile?) = act { people.select(p?.id) }
     fun save(m: Measurement) = act { labs.save(m) }
@@ -50,6 +52,7 @@ fun HealthScreen(vm: HealthVm = hiltViewModel()) {
         if (s == null) { items(5) { Skeleton(height = 92.dp) }; return@Screen }
         val many = s.audience.shown.size > 1; val by = s.audience.visible.associateBy { it.id }
         if (s.audience.visible.size > 1) item("people") { PeopleStrip(s.audience.visible, s.audience.selected, Modifier.bleed(g)) { vm.choose(it) } }
+        item("body") { BodyCard(s.audience.shown, s.labs, s.measures, nav, bleed = g) }
         val own = s.measures.groupBy { Triple(it.profileId, it.kind, it.name) }
         item("mt") { SectionTitle(stringResource(R.string.measured_at_home), action = stringResource(R.string.add)) { add = true } }
         if (own.isEmpty()) item("m0") { Group { Item(stringResource(R.string.weight_blood_pressure_sugar_and_more), sub = stringResource(R.string.type_a_reading_and_watch_it_over_time), icon = R.drawable.ic_blood_pressure, onClick = { add = true }) } }
@@ -70,7 +73,7 @@ fun HealthScreen(vm: HealthVm = hiltViewModel()) {
     }
     if (add && s != null) MeasureSheet(s.audience.visible, s.audience.selected?.id ?: s.audience.visible.singleOrNull()?.id, null, "", { add = false }, vm::save)
 }
-@Composable private fun SeriesRow(l: List<LabResult>, who: Profile?, click: () -> Unit) { val c = LocalContext.current; val x = l[0]; val (dots, _) = remember(l) { l.mapNotNull { it.point() }.dots(x.code) }; val (fg, _) = x.rangeStatus.colors()
+@Composable internal fun SeriesRow(l: List<LabResult>, who: Profile?, click: () -> Unit) { val c = LocalContext.current; val x = l[0]; val (dots, _) = remember(l) { l.mapNotNull { it.point() }.dots(x.code) }; val (fg, _) = x.rangeStatus.colors()
     Beside(Modifier.fillMaxWidth().clickable(onClick = click).padding(horizontal = 18.dp, vertical = 12.dp), end = {
         Spark(dots, Modifier.size(60.dp, 34.dp)); Spacer(Modifier.width(10.dp)); Column(horizontalAlignment = Alignment.End) { Text(x.valueText, style = ty.titleLarge.digits); if (x.unit != null) Text(Units.shown(x.unit), style = ty.labelSmall, color = cs.onSurfaceVariant) } }) {
         Column { Text(x.name, style = ty.titleMedium); Row(Modifier.padding(top = 3.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) { Icon(x.rangeStatus.icon, tint = fg, size = 15.dp); Text(listOfNotNull(text(x.rangeStatus.res), who?.name?.substringBefore(' '), Format.long(c, x.day)).joinToString(" · "), style = ty.bodySmall, color = cs.onSurfaceVariant) } }

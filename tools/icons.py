@@ -12,7 +12,8 @@ trash edit=pencil share=share-2 download copy external=external-link refresh qrc
 phone mail map-pin user user-plus baby=baby-carriage old weight=scale height=ruler-2 blood-pressure=gauge thermometer=temperature lungs-o2=wind moon=moon* sun sunrise sunset
 chart=chart-line chart-bar compare=arrows-left-right spark=sparkles send bolt cpu database cloud-off=cloud-off printer list checklist question=message-question message layout-grid
 rotate=rotate-clockwise crop=crop wand=wand bulb=bulb bulb-f=bulb* undo=arrow-back-up drag=grip-vertical link unlink language palette device=device-mobile kidney=ripple liver=leaf thyroid=butterfly vitamins=sun-high urine=vaccine-bottle run body=body-scan
-wheat=salad mic=microphone hand=hand-finger backspace minus circle-check circle-x circle-dashed clipboard=clipboard-text json=braces csv=table""".split()
+wheat=salad mic=microphone hand=hand-finger backspace minus circle-check circle-x circle-dashed clipboard=clipboard-text json=braces csv=table
+sync=transfer phones=devices-2 wifi volume volume-off stop=player-stop* pause=player-pause* play=player-play* trending-up trending-down slides=carousel-horizontal keyboard droplets""".split()
 NS = '{http://www.w3.org/2000/svg}'
 def num(v): return float(v or 0)
 def f(v): return ('%.3f' % v).rstrip('0').rstrip('.')
