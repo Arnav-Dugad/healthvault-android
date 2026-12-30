@@ -75,6 +75,6 @@ fun HealthVaultTheme(mode: ThemeMode, dynamic: Boolean, content: @Composable () 
     val scheme = remember(dark, dynamic, context) { if (dynamic) (if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)) else if (dark) Dark else Light }
     val base = if (dark) DarkMeaning else LightMeaning
     CompositionLocalProvider(LocalMeaning provides if (dynamic) base.copy(within = scheme.primary, withinSoft = scheme.primaryContainer) else base) {
-        MaterialTheme(scheme, shapes = Shapes(RoundedCornerShape(8.dp), RoundedCornerShape(12.dp), RoundedCornerShape(16.dp), RoundedCornerShape(20.dp), RoundedCornerShape(28.dp)), typography = remember { type() }, content = content)
+        MaterialTheme(scheme, shapes = Shapes(RoundedCornerShape(8.dp), RoundedCornerShape(12.dp), RoundedCornerShape(16.dp), RoundedCornerShape(20.dp), RoundedCornerShape(28.dp)), typography = remember { type() }) { CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides scheme.onBackground, content = content) }
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown in the widget picker. The numbers are only an example. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" tools:ignore="HardcodedText,UseCompoundDrawables" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/preview_card" android:orientation="horizontal" android:padding="8dp">
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/preview_button">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:importantForAccessibility="no" android:src="@drawable/ic_scan" android:tint="@color/preview_card" tools:ignore="UseAppTint" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:importantForAccessibility="no" android:src="@drawable/ic_search" android:tint="@color/preview_text" tools:ignore="UseAppTint" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:importantForAccessibility="no" android:src="@drawable/ic_emergency" android:tint="@color/preview_text" tools:ignore="UseAppTint" />
+    </FrameLayout>
+</LinearLayout>

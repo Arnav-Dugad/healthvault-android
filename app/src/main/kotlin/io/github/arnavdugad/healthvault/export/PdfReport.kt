@@ -58,7 +58,7 @@ class PdfReport(private val context: Context, private val footer: String) {
 
     fun chart(name: String, s: Series) {
         val pts = s.points; if (pts.size < 2) return
-        need(150f); text(name + (s.unit?.let { " ($it)" } ?: ""), strong, after = 4f)
+        need(150f); text(name + (s.unit?.let { " (${io.github.arnavdugad.healthvault.core.lab.Units.shown(it)})" } ?: ""), strong, after = 4f)
         val r = RectF(left + 34f, y, right - 8f, y + 96f)
         val values = pts.map { it.value } + pts.mapNotNull { it.low } + pts.mapNotNull { it.high }
         var lo = values.min(); var hi = values.max(); val pad = ((hi - lo) * 0.14).coerceAtLeast(hi * 0.02 + 1e-6); lo -= pad; hi += pad

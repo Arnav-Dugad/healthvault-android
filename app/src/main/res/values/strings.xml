@@ -561,6 +561,7 @@
     <string name="none_entered">None entered</string>
     <string name="not_asked_yet">Not asked yet</string>
     <string name="not_comparable">Not comparable</string>
+    <string name="not_complete_yet">Not complete yet</string>
     <string name="not_enough_left_for_today">Not enough left for today</string>
     <string name="not_found">Not found</string>
     <string name="not_found_in_the_records_rely_on_the_records">Not found in the records: %s. Rely on the records below.</string>
@@ -1122,6 +1123,10 @@
     <plurals name="medicines">
         <item quantity="one">Medicine</item>
         <item quantity="other">Medicines</item>
+    </plurals>
+    <plurals name="medicines_0435">
+        <item quantity="one">%d medicine</item>
+        <item quantity="other">%d medicines</item>
     </plurals>
     <plurals name="months">
         <item quantity="one">%d month</item>

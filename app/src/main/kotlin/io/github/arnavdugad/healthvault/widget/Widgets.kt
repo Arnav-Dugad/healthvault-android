@@ -65,7 +65,7 @@ interface WidgetParts { fun settings(): Settings; fun people(): People; fun care
 private val colors: ColorProviders = ColorProviders(light = Light, dark = Dark)
 private fun open(c: Context, route: String) = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse("healthvault://open/$route"), c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
-private data class Slot(val time: String, val name: String?)
+private data class Slot(val time: String, val name: String?, val count: Int)
 private data class Day(val left: Int, val taken: Int, val rows: List<Slot>, val visit: String?)
 
 /** Shows how much is left of the day. Names appear only when that was switched on, and never for a person with their own PIN. */
@@ -81,7 +81,7 @@ class TodayWidget : GlanceAppWidget() {
         val all = dosesOn(today, p.care().active().filter { it.profileId in who }, p.care().doseList(today.toEpochDay(), today.toEpochDay()), now)
         val open = all.filter { it.state == null }
         val visit = p.care().planned(System.currentTimeMillis()).firstOrNull { it.profileId in who && Format.zoned(it.at).toLocalDate() == today }
-        return Day(open.size, all.count { it.state == io.github.arnavdugad.healthvault.data.db.DoseState.TAKEN }, open.groupBy { it.minute }.entries.take(3).map { (m, l) -> Slot(Format.time(c, m), if (show) l.joinToString(", ") { it.medication.name } else null) },
+        return Day(open.size, all.count { it.state == io.github.arnavdugad.healthvault.data.db.DoseState.TAKEN }, open.groupBy { it.minute }.entries.take(3).map { (m, l) -> Slot(Format.time(c, m), if (show) l.joinToString(", ") { it.medication.name } else null, l.size) },
             visit?.let { Format.time(c, Format.zoned(it.at).toLocalTime()) + if (show) " · " + it.title else "" })
     }
 
@@ -90,7 +90,7 @@ class TodayWidget : GlanceAppWidget() {
         Column(GlanceModifier.fillMaxSize().background(GlanceTheme.colors.surfaceVariant).cornerRadius(24.dp).padding(16.dp).clickable(open(c, "medicines")), verticalAlignment = Alignment.CenterVertically) {
             Text(if (d.left > 0) c.resources.getQuantityString(R.plurals.doses_left_today, d.left, d.left) else if (d.taken > 0) c.getString(R.string.all_doses_done_today) else c.getString(R.string.nothing_due_today), style = TextStyle(GlanceTheme.colors.onSurface, 17.sp, FontWeight.Bold))
             if (size.height >= 100.dp) {
-                d.rows.forEach { r -> Row(GlanceModifier.padding(top = 5.dp)) { Text(r.time, style = strong.copy(color = GlanceTheme.colors.primary)); Spacer(GlanceModifier.width(10.dp)); Text(r.name ?: c.getString(R.string.medicine), style = strong, maxLines = 1) } }
+                d.rows.forEach { r -> Row(GlanceModifier.padding(top = 5.dp)) { Text(r.time, style = strong.copy(color = GlanceTheme.colors.primary)); Spacer(GlanceModifier.width(10.dp)); Text(r.name ?: c.resources.getQuantityString(R.plurals.medicines_0435, r.count, r.count), style = strong, maxLines = 1) } }
                 if (d.visit != null) Row(GlanceModifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) { Image(ImageProvider(R.drawable.ic_calendar), null, GlanceModifier.size(16.dp), colorFilter = ColorFilter.tint(GlanceTheme.colors.primary)); Spacer(GlanceModifier.width(8.dp)); Text(d.visit, style = soft, maxLines = 1) }
             } else d.rows.firstOrNull()?.let { Text(c.getString(R.string.next_at, it.time), style = soft) }
         }

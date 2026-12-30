@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="preview_card">#E6ECE9</color>
+    <color name="preview_text">#151D1A</color>
+    <color name="preview_accent">#0C6B5C</color>
+</resources>

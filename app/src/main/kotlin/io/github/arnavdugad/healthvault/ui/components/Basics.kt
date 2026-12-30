@@ -182,12 +182,13 @@ fun Item(title: String, modifier: Modifier = Modifier, sub: String? = null, @Dra
 // ---- text input --------------------------------------------------------------------------------------------------------
 
 @Composable
-fun Field(value: String, change: (String) -> Unit, label: String, modifier: Modifier = Modifier, hint: String? = null, type: KeyboardType = KeyboardType.Text, lines: Int = 1, error: String? = null, suggested: Boolean = false, readOnly: Boolean = false, max: Int = 400, transform: VisualTransformation = VisualTransformation.None, keys: KeyboardActions = KeyboardActions.Default, options: KeyboardOptions? = null, trailing: (@Composable () -> Unit)? = null) = Column(modifier.fillMaxWidth()) {
+fun Field(value: String, change: (String) -> Unit, label: String, modifier: Modifier = Modifier, hint: String? = null, type: KeyboardType = KeyboardType.Text, lines: Int = 1, error: String? = null, suggested: Boolean = false, readOnly: Boolean = false, max: Int = 400, transform: VisualTransformation = VisualTransformation.None, keys: KeyboardActions = KeyboardActions.Default, options: KeyboardOptions? = null, below: String? = null, trailing: (@Composable () -> Unit)? = null) = Column(modifier.fillMaxWidth()) {
     OutlinedTextField(value, { if (it.length <= max) change(it) }, Modifier.fillMaxWidth(), label = { Text(label) }, placeholder = hint?.let { { Text(it, color = cs.outline) } }, isError = error != null, readOnly = readOnly, singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else 10, shape = RoundedCornerShape(14.dp), textStyle = ty.bodyLarge, visualTransformation = transform,
         keyboardOptions = options ?: KeyboardOptions(capitalization = if (type == KeyboardType.Text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None, keyboardType = type, autoCorrectEnabled = false), keyboardActions = keys,
         trailingIcon = trailing ?: if (suggested) { { Icon(R.drawable.ic_spark, stringResource(R.string.suggested_from_the_document), tint = cs.primary, size = 20.dp) } } else null,
         colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = cs.surfaceContainer, focusedContainerColor = cs.surfaceContainer, errorContainerColor = cs.surfaceContainer, unfocusedBorderColor = cs.outlineVariant))
     AnimatedVisibility(error != null) { Text(error.orEmpty(), Modifier.padding(start = 14.dp, top = 4.dp), cs.error, style = ty.bodySmall) }
+    if (error == null && below != null) Text(below, Modifier.padding(start = 14.dp, top = 4.dp), cs.onSurfaceVariant, style = ty.bodySmall)
 }
 @Composable fun Label(text: String, modifier: Modifier = Modifier) = Text(text, modifier.padding(top = 6.dp, bottom = 2.dp), style = ty.titleSmall, color = cs.onSurfaceVariant)
 

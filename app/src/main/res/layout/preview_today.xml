@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown in the widget picker. The numbers are only an example. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" tools:ignore="HardcodedText,UseCompoundDrawables" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/preview_card" android:gravity="center_vertical" android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3 doses left today" android:textColor="@color/preview_text" android:textSize="17sp" android:textStyle="bold" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:orientation="horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8:30 AM" android:textColor="@color/preview_accent" android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2 medicines" android:textColor="@color/preview_text" android:textSize="15sp" android:layout_marginStart="10dp" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:orientation="horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8:30 PM" android:textColor="@color/preview_accent" android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1 medicine" android:textColor="@color/preview_text" android:textSize="15sp" android:layout_marginStart="10dp" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+</LinearLayout>
