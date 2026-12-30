@@ -30,7 +30,7 @@ Last updated: 30 December 2026
 - [ ] Trial on a physical phone: camera, fingerprint, reminders under power saving
 - [ ] Android 14 to 16
 - [ ] The AI on a real phone: speed, heat, graphics chip, the larger model
-- [x] Update from one published version to the next: 1.0.0 to 1.0.1 on the emulator, records kept
+- [x] Update from one published version to the next: 1.0.0 to 1.0.1 and 1.0.1 to 1.1.0 on the emulator, records kept
 
 ## Bugs worth remembering
 
