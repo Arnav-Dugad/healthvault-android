@@ -23,6 +23,6 @@
 | Backup | Encrypted file, whole family or chosen people, preview, merge or replace | Checked |
 | Security | App lock, delays, screenshot blocking, delete everything | Checked; fingerprint and StrongBox untested |
 | Widgets | Today; scan and search | Checked |
-| Updates | Daily check, checksum and signature check, install | See [progress](../DEVELOPMENT_PROGRESS.md) |
+| Updates | Daily check, checksum and signature check, install | Tested on the emulator: 0.9.9 updated itself to the published 1.0.0 and kept its records |
 | Looks | Light, dark, wallpaper colours, larger controls, tablets, 200 % print | Checked |
 | Language | English | |

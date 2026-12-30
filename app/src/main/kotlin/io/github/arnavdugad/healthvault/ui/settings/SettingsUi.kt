@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.arnavdugad.healthvault.R
@@ -94,14 +95,17 @@ fun SettingsScreen(vm: SettingsVm = hiltViewModel()) {
 @Composable
 fun UpdateScreen(vm: SettingsVm = hiltViewModel()) {
     val s by vm.update.collectAsStateWithLifecycle(); val p = vm.prefs.collectAsStateWithLifecycle().value ?: return; val nav = LocalNav.current; val c = LocalContext.current; LaunchedEffect(Unit) { if (s is UpdateState.Idle || s is UpdateState.Failed) vm.check() }
-    fun install() { if (vm.mayInstall()) vm.install() else { vm.lock.expectReturn = true; c.startActivity(Intent(ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${c.packageName}"))) } }
+    var allowed by remember { mutableStateOf(vm.mayInstall()) }; var asked by rememberSaveable { mutableStateOf(false) }
+    // Back from Android's permission page: the install that was asked for goes on by itself.
+    LifecycleResumeEffect(Unit) { allowed = vm.mayInstall(); if (asked) { asked = false; if (allowed) vm.install() }; onPauseOrDispose { } }
+    fun install() { if (vm.mayInstall()) vm.install() else { asked = true; vm.lock.expectReturn = true; c.startActivity(Intent(ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${c.packageName}"))) } }
     Screen(stringResource(R.string.updates), nav::back, sub = stringResource(R.string.installed, BuildConfig.VERSION_NAME)) {
         item("state") { Panel(color = if (s is UpdateState.Available || s is UpdateState.Ready) cs.primaryContainer else cs.surfaceContainer) { when (val u = s) {
             UpdateState.Idle, UpdateState.Checking -> { Text(stringResource(R.string.looking_for_a_new_version), style = ty.titleLarge); LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 16.dp)) }
             UpdateState.Current -> { Row(verticalAlignment = Alignment.CenterVertically) { Icon(R.drawable.ic_circle_check, tint = cs.primary, size = 30.dp); Text(stringResource(R.string.you_have_the_newest_version), Modifier.padding(start = 14.dp), style = ty.titleLarge) }; SoftButton(stringResource(R.string.check_again), Modifier.fillMaxWidth().padding(top = 16.dp), R.drawable.ic_refresh) { vm.check() } }
             is UpdateState.Available -> { Text(stringResource(R.string.version, u.version), style = ty.headlineSmall); Text(plain(u.notes), Modifier.padding(vertical = 12.dp), style = ty.bodyMedium); PrimaryButton(stringResource(R.string.download_758a, Format.size(u.bytes)), Modifier.fillMaxWidth(), R.drawable.ic_download) { vm.fetch() }; SoftButton(stringResource(R.string.skip_this_version), Modifier.fillMaxWidth().padding(top = 8.dp)) { vm.skip(u.version); nav.back() } }
             is UpdateState.Loading -> { Text(stringResource(R.string.downloading, u.version), style = ty.titleLarge); LinearProgressIndicator({ u.progress }, Modifier.fillMaxWidth().padding(top = 16.dp)) }
-            is UpdateState.Ready -> { Text(stringResource(R.string.version_is_ready, u.version), style = ty.headlineSmall); if (u.notes.isNotBlank()) Text(plain(u.notes), Modifier.padding(top = 12.dp), style = ty.bodyMedium); if (!vm.mayInstall()) Text(stringResource(R.string.android_asks_once_whether_healthvault_may_in), Modifier.padding(top = 12.dp), style = ty.bodyMedium); PrimaryButton(stringResource(R.string.install), Modifier.fillMaxWidth().padding(top = 16.dp), R.drawable.ic_check) { install() } }
+            is UpdateState.Ready -> { Text(stringResource(R.string.version_is_ready, u.version), style = ty.headlineSmall); if (u.notes.isNotBlank()) Text(plain(u.notes), Modifier.padding(top = 12.dp), style = ty.bodyMedium); if (!allowed) Text(stringResource(R.string.android_asks_once_whether_healthvault_may_in), Modifier.padding(top = 12.dp), style = ty.bodyMedium); PrimaryButton(stringResource(R.string.install), Modifier.fillMaxWidth().padding(top = 16.dp), R.drawable.ic_check) { install() } }
             is UpdateState.Installing -> { Text(stringResource(R.string.installing, u.version), style = ty.titleLarge); Text(stringResource(R.string.healthvault_closes_and_is_then_up_to_date_yo), Modifier.padding(top = 8.dp), style = ty.bodyMedium); LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 16.dp)) }
             is UpdateState.Failed -> { Text(if (u.offline) stringResource(R.string.no_connection) else stringResource(R.string.the_update_could_not_be_checked), style = ty.titleLarge); SoftButton(stringResource(R.string.try_again), Modifier.fillMaxWidth().padding(top = 16.dp), R.drawable.ic_refresh) { vm.check() } }
         } } }
