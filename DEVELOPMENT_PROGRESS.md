@@ -26,7 +26,7 @@ Last updated: 30 December 2026
 - [ ] Trial on a physical phone: camera, fingerprint, reminders under power saving
 - [ ] Android 14 to 16
 - [ ] Optional language model on a phone with enough memory
-- [x] Update from one published version to the next: 0.9.9 to 1.0.0 on the emulator, records kept
+- [x] Update from one published version to the next: 1.0.0 to 1.0.1 on the emulator, records kept
 
 ## Bugs worth remembering
 
