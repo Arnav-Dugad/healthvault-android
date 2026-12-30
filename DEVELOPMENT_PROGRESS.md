@@ -42,3 +42,4 @@ Last updated: 30 December 2026
 - Text recognition failed silently in shrunk builds, because ML Kit creates its parts by name. See `proguard-rules.pro` and `docs/TESTING.md`.
 - SQLCipher stretched the random key like a password. The raw form halved the start time.
 - Temporary files need a prefix of at least three letters, or every PDF import fails.
+- "Both of these values are within their limits" named no record, so nothing checked it, and it was false. `AnswerCheck` now holds such sentences against the records spoken of just before.

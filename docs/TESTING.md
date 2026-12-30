@@ -14,7 +14,7 @@ All test data is invented. Real medical documents never belong in this repositor
 |---|---|---|
 | `LabTest` | 19 | Lab parser on invented layouts, ranges, units, misread characters, hostile input |
 | `OtherTest` | 28 | Encryption, backup format, dates, money, search queries, dose plans across time zones and clock changes, page finder |
-| `AiTest` | 54 | Checks on the model's text: numbers, sources, range words, advice; reading of documents and results; dose patterns |
+| `AiTest` | 60 | Checks on the model's text: numbers, sources, range words, sentences like "both are within the range", advice; reading of documents and results; dose patterns |
 | `LinkTest` | 17 | Encrypted line between two phones: messages of every length, a phone without the code, changed bytes, an early end, only addresses at home; better and worse against the printed range; units and dates as words; goodbyes; which organ a test belongs to |
 | `VaultTest` | 7 | Nothing readable on disk, database closed without key, altered files refused, PIN delays, a locked person stays hidden, complete deletion |
 | `PipelineTest` | 7 | PDF and photo to confirmed result with real OCR, duplicates, damaged and foreign files, a 24-page PDF, exports, search in papers |
@@ -40,6 +40,14 @@ adb shell "am broadcast -a io.github.arnavdugad.healthvault.TOOLS -p io.github.a
 ```
 
 The last line prints the records the model was given, sentences that were removed and why, and the answer. After a change to a prompt or to `Librarian`, ask about ten different questions, including some without an answer and some that ask for treatment.
+
+## Trying a sync on one computer
+
+The debug and the staging build install side by side, so one emulator can play both phones. Start it with `-camera-back virtualscene`.
+
+1. Load the sample family in one copy and open **More › Sync with another phone › Show a code**.
+2. Save a screenshot of the code as a picture and hang it in the virtual room: `adb emu virtualscene-image wall <file>`. Use a new file name for every new code; the emulator remembers the old picture.
+3. In the other copy, scan it, with the virtual camera turned towards the wall. Android may freeze the copy in the background: `adb shell am unfreeze <package>`.
 
 ## Before a release
 

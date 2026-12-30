@@ -28,7 +28,9 @@ HealthVault then looks for new versions itself, once a day. It installs only fil
 - **Syncs two phones directly** over your own Wi-Fi, encrypted, after one scans a code on the other.
 - **Makes PDFs:** the records for a visit, and an emergency card with only what you select.
 
-![Arnav AI: an answer with its source, a report in plain words, an overview of a person, and a prescription](docs/images/ai.png)
+![A health story, the body map, the rings of a family, and the sync between two phones](docs/images/new.png)
+
+![Arnav AI: a chart inside an answer, a spoken answer, a report in plain words, and an overview of a person](docs/images/ai.png)
 
 ![Records, family and timeline in the dark theme](docs/images/dark.png)
 
