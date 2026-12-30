@@ -1,0 +1,19 @@
+# Dependencies and licences
+
+Everything is free to use. Versions are in `gradle/libs.versions.toml`.
+
+| Library | Used for | Licence |
+|---|---|---|
+| Kotlin, coroutines, serialization | Language, background work, JSON | Apache 2.0 |
+| AndroidX: Compose, Material 3, Navigation, Room, WorkManager, DataStore, CameraX, Glance, Biometric and others | Interface, database, camera, widgets | Apache 2.0 |
+| Dagger Hilt | Wiring | Apache 2.0 |
+| SQLCipher for Android | Encrypted database | BSD style |
+| ML Kit Text Recognition (Latin, Devanagari), bundled models | OCR on the phone | [ML Kit terms](https://developers.google.com/ml-kit/terms); not open source |
+| LiteRT-LM | Runs the optional model | Apache 2.0 |
+| Qwen3 0.6B, not part of the app | Optional model | Apache 2.0 |
+| ZXing core | QR code on the emergency card | Apache 2.0 |
+| Tabler Icons | Icons | MIT, [text](../licenses/Tabler-Icons-MIT.txt) |
+| Anek Latin | Typeface | OFL 1.1, [text](../licenses/Anek-OFL.txt) |
+| JUnit, AndroidX Test | Tests only | EPL 1.0, Apache 2.0 |
+
+Charts, the page finder, PDF layout and the lab parser are written for this app.

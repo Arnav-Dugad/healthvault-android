@@ -25,7 +25,7 @@ fun shell(c: String) = InstrumentationRegistry.getInstrumentation().uiAutomation
 
 fun fresh(onboarded: Boolean = true) = runBlocking {
     parts.db.clearAllTables(); parts.vault.clear(); parts.settings.clear(); parts.settings.update { it.copy(onboarded = onboarded, blockScreenshots = false, autoUpdate = false) }; parts.lock.unlock()
-    parts.people.now.first { it.everyone.isEmpty() }; Unit
+    parts.people.now.first { it.everyone.isEmpty() }; parts.reminders.reschedule()
 }
 fun person(name: String = "Kavita Example", id: String = "kavita", r: Relation = Relation.SELF, position: Int = 0) = Profile(id, name, r, position = position).also { p -> runBlocking { parts.people.save(p); parts.people.now.first { a -> a.everyone.any { it.id == id } } } }
 

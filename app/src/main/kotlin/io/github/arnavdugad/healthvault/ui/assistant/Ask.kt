@@ -102,7 +102,7 @@ fun AskScreen(vm: AskVm = hiltViewModel()) {
 @Composable fun EngineSheet(vm: AskVm = hiltViewModel(), model: ModelState = vm.ai.state.collectAsStateWithLifecycle().value, dismiss: () -> Unit) = Sheet(stringResource(R.string.wording_model), dismiss) {
     val fit = remember { vm.ai.fit() }; var sure by remember { mutableStateOf(false) }
     Text(stringResource(R.string.answers_already_work_without_this_an_optiona), style = ty.bodyLarge)
-    Group(Modifier.padding(top = 16.dp)) { Line(stringResource(R.string.model), LocalAi.MODEL + " · Apache 2.0"); Hairline(); Line(stringResource(R.string.download), Format.size(LocalAi.BYTES)); Hairline(); Line(stringResource(R.string.from), "huggingface.co") }
+    Group(Modifier.padding(top = 16.dp)) { Line(stringResource(R.string.model), LocalAi.MODEL + " · Apache 2.0"); Hairline(); Line(stringResource(R.string.download), Format.size(LocalAi.BYTES)); Hairline(); Line(stringResource(R.string.from), "huggingface.co"); Hairline(); Line(stringResource(R.string.state), stringResource(R.string.experimental)) }
     Note(stringResource(R.string.downloading_tells_huggingface_co_that_this_p), Modifier.padding(vertical = 14.dp))
     when (model) {
         is ModelState.Loading -> { LinearProgressIndicator({ model.progress }, Modifier.fillMaxWidth().padding(vertical = 8.dp)); Text(stringResource(R.string.of, Format.size((LocalAi.BYTES * model.progress).toLong()), Format.size(LocalAi.BYTES)), style = ty.bodyMedium.digits); SoftButton(stringResource(R.string.stop), Modifier.fillMaxWidth().padding(top = 10.dp)) { vm.stop() } }

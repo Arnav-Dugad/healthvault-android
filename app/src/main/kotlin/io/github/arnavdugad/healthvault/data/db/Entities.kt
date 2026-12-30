@@ -151,7 +151,7 @@ data class HealthEvent(@PrimaryKey val id: String = newId(), val profileId: Stri
 /** Only what is ticked here can ever leave through the emergency card. Nothing is ticked at first. */
 @Serializable
 @Entity(tableName = "emergency", foreignKeys = [ForeignKey(Profile::class, ["id"], ["profileId"], onDelete = ForeignKey.CASCADE)])
-data class EmergencyCard(@PrimaryKey val profileId: String, val showName: Boolean = true, val showBirth: Boolean = false, val showBlood: Boolean = false, val factIds: List<String> = emptyList(), val medicationIds: List<String> = emptyList(), val contactIds: List<String> = emptyList(), val instructions: String = "", val instructionsBy: String = "", val updatedAt: Long = now())
+data class EmergencyCard(@PrimaryKey val profileId: String, val showName: Boolean = false, val showBirth: Boolean = false, val showBlood: Boolean = false, val factIds: List<String> = emptyList(), val medicationIds: List<String> = emptyList(), val contactIds: List<String> = emptyList(), val instructions: String = "", val instructionsBy: String = "", val updatedAt: Long = now())
 
 @Fts4(tokenizer = FtsOptions.TOKENIZER_UNICODE61, notIndexed = ["type", "refId", "profileId", "day", "extra"])
 @Entity(tableName = "search")

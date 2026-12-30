@@ -48,4 +48,5 @@ class VaultTest {
         assertTrue(parts.vault.names().isNotEmpty()); parts.personEraser.erase(p.id)
         val s = parts.backup.snapshot(); assertEquals(0, s.profiles.size + s.documents.size + s.pages.size + s.labs.size + s.expenses.size); assertEquals(emptyList<String>(), parts.vault.names()); assertTrue(parts.search.run("sample").hits.isEmpty())
     }
+    @Test fun aNewEmergencyCardSaysNothing() { val c = io.github.arnavdugad.healthvault.data.db.EmergencyCard("x"); assertFalse(c.showName || c.showBirth || c.showBlood); assertTrue(c.factIds.isEmpty() && c.medicationIds.isEmpty() && c.contactIds.isEmpty() && c.instructions.isEmpty()) }
 }

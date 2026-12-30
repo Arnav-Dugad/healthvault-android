@@ -309,6 +309,7 @@
     <string name="expense_deleted">Expense deleted</string>
     <string name="expenses">Expenses</string>
     <string name="expenses_above_2000">expenses above 2000</string>
+    <string name="experimental">Experimental</string>
     <string name="export">Export</string>
     <string name="export_as_a_table">Export as a table</string>
     <string name="fair_longer_is_better">Fair. Longer is better.</string>
@@ -826,6 +827,7 @@
     <string name="start_again">Start again</string>
     <string name="start_here">Start here</string>
     <string name="start_with_yourself_or_anyone_you_look_after">Start with yourself or anyone you look after. Add the rest of the family whenever you like.</string>
+    <string name="state">State</string>
     <string name="status">Status</string>
     <string name="stock_lasts_until">Stock lasts until %s</string>
     <string name="stop">Stop</string>

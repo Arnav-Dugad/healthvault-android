@@ -28,4 +28,10 @@ class RemindersTest {
     }
     @Test fun aTakenDoseStaysQuietAndCountsDown() = runBlocking { person(); val t = LocalTime.now().minusMinutes(1); val m = medicine(t.hour * 60 + t.minute); parts.care.save(m); notes.cancelAll(); parts.care.log(m, LocalDate.now(), t.hour * 60 + t.minute, 1.0, DoseState.TAKEN); parts.reminders.fire(); delay(300); assertTrue(notes.activeNotifications.none { it.tag?.startsWith("m1") == true }); assertEquals(9.0, parts.care.medication("m1")!!.stock!!, 0.0) }
     @Test fun aVisitIsAnnouncedAhead() = runBlocking { person(); parts.care.save(Appointment(id = "v1", profileId = "kavita", title = "Sample visit", at = System.currentTimeMillis() + 3_600_000, remindBefore = 120)); parts.reminders.fire(); delay(300); assertTrue(notes.activeNotifications.any { it.tag == "visitv1" }) }
+    @Test fun aSnoozedDoseReturns() = runBlocking {
+        fun shown() = notes.activeNotifications.firstOrNull { it.tag?.startsWith("m1") == true }?.tag
+        person(); val t = LocalTime.now().minusMinutes(1); parts.care.save(medicine(t.hour * 60 + t.minute)); parts.reminders.createChannels(); parts.reminders.fire(); delay(400)
+        val id = shown()!!; parts.reminders.snooze(id); delay(400); assertNull("put away", shown()); parts.reminders.fire(); delay(400); assertNull("quiet while snoozed", shown())
+        parts.settings.update { it.copy(snoozes = setOf("$id@${System.currentTimeMillis() - 1000}")) }; parts.reminders.fire(); delay(400); assertEquals("back again", id, shown())
+    }
 }
