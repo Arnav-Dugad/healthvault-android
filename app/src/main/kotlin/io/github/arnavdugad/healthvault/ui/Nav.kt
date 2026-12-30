@@ -25,7 +25,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class Compare(val who: String? = null)
 @Serializable data class Timeline(val who: String? = null)
 @Serializable object Medicines
-@Serializable data class MedicineEdit(val id: String? = null, val document: String? = null)
+@Serializable data class MedicineEdit(val id: String? = null, val document: String? = null, val name: String = "", val strength: String = "", val pattern: String = "", val duration: String = "", val food: String = "")
 @Serializable data class MedicineView(val id: String)
 @Serializable object Visits
 @Serializable data class VisitEdit(val id: String? = null, val doctor: String? = null)
@@ -33,11 +33,15 @@ import kotlinx.serialization.Serializable
 @Serializable object Doctors
 @Serializable object Vaccines
 @Serializable object Expenses
+/** The list of expenses with a new one opened for this receipt. */
+@Serializable data class Receipt(val document: String)
 @Serializable object Insurance
 @Serializable data class PolicyView(val id: String)
 @Serializable data class Emergency(val who: String? = null)
 @Serializable object SearchAll
-@Serializable object Ask
+/** Questions for the model. [question] is asked at once. */
+@Serializable data class AskAi(val question: String? = null)
+@Serializable object AiSetup
 @Serializable data class Summary(val who: String? = null, val visit: String? = null)
 @Serializable object BackupRestore
 @Serializable object SecuritySettings

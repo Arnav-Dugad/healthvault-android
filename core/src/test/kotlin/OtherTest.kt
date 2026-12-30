@@ -1,4 +1,3 @@
-import io.github.arnavdugad.healthvault.core.assistant.*
 import io.github.arnavdugad.healthvault.core.crypto.*
 import io.github.arnavdugad.healthvault.core.doc.*
 import io.github.arnavdugad.healthvault.core.meds.*
@@ -123,22 +122,7 @@ class SearchTest {
     @Test fun ftsIsAlwaysQuoted() { val m = Fts.match(listOf("a\" OR *", "NEAR", "x-ray"))!!; assertFalse(m.contains("OR *")); assertEquals(0, m.count { it == '"' } % 2); assertNull(Fts.match(listOf("\"", "*"))) }
 }
 
-class PlannerTest {
-    private val today = LocalDate.of(2026, 12, 30); private val pl = Planner()
-    private val people = listOf(Person("1", "Rohan Example", Relation.SELF), Person("2", "Mohan Example", Relation.FATHER))
-    private fun i(s: String) = pl.plan(s, people, today)
-    @Test fun examplesFromTheBrief() {
-        i("Show my father's last three blood test reports").let { assertEquals(Intent.LIST, it.intent); assertEquals(3, it.query.limit); assertEquals("2", it.query.people.single().id) }
-        i("What was my previous HbA1c result?").let { assertEquals(Intent.PREVIOUS_RESULT, it.intent); assertEquals(listOf("A1C"), it.query.analytes) }
-        i("When was my last thyroid test?").let { assertEquals(Intent.LAST_TESTED, it.intent); assertTrue("TSH" in it.query.analytes) }
-        assertEquals(Intent.REPORTS_WITH, i("Which reports contain cholesterol measurements?").intent); assertEquals(Intent.LIST, i("Show all prescriptions from the past six months").intent)
-        assertEquals(Intent.SUMMARY, i("Summarize my medical history for my next appointment").intent); i("What does LVEF mean?").let { assertEquals(Intent.EXPLAIN, it.intent); assertEquals("LVEF", it.term) }
-    }
-    @Test fun refusesTreatmentAndDiagnosis() {
-        for (s in listOf("Should I stop taking metformin?", "Can I double my dose?", "What medicine should I take for fever", "should my father increase the dose", "I missed a dose")) assertEquals(s, Intent.TREATMENT, i(s).intent)
-        for (s in listOf("Do I have diabetes?", "Is this serious?", "Am I diabetic")) assertEquals(s, Intent.DIAGNOSIS, i(s).intent)
-        assertEquals(Intent.URGENT, i("I have chest pain").intent)
-    }
+class ShownUnitTest {
     @Test fun `a unit is shown tidily but never exchanged`() {
         val u = io.github.arnavdugad.healthvault.core.lab.Units
         assertEquals("pg/mL", u.shown("Pg/mL")); assertEquals("µIU/mL", u.shown("ulU/mL")); assertEquals("mIU/L", u.shown("mIU/L")); assertEquals("10³/µL", u.shown("10^3/uL")); assertEquals("gm%", u.shown("gm%")); assertEquals("", u.shown(null))

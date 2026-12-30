@@ -47,7 +47,7 @@ object Units {
 
     private val GLU = setOf("FBG", "PPBG", "RBG", "EAG")
     private val CHO = setOf("CHOL", "HDL", "LDL", "VLDL", "NHDL")
-    private val BIL = setOf("TBIL", "DBIL", "IBIL")
+    private val BIL = setOf("DELB", "TBIL", "DBIL", "IBIL")
 
     /** Scale changes hold for any test. Mass to amount depends on the molecule, so those rules name their tests. */
     private val rules = listOf(

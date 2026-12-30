@@ -10,7 +10,7 @@ Everything is free to use. Versions are in `gradle/libs.versions.toml`.
 | SQLCipher for Android | Encrypted database | BSD style |
 | ML Kit Text Recognition (Latin, Devanagari), bundled models | OCR on the phone | [ML Kit terms](https://developers.google.com/ml-kit/terms); not open source |
 | LiteRT-LM | Runs the optional model | Apache 2.0 |
-| Qwen3 0.6B, not part of the app | Optional model | Apache 2.0 |
+| Gemma 4 E2B and E4B, not part of the app | The models behind Arnav AI, downloaded on request | Apache 2.0 |
 | ZXing core | QR code on the emergency card | Apache 2.0 |
 | Tabler Icons | Icons | MIT, [text](../licenses/Tabler-Icons-MIT.txt) |
 | Anek Latin | Typeface | OFL 1.1, [text](../licenses/Anek-OFL.txt) |

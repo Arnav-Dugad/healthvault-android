@@ -1,5 +1,11 @@
 package io.github.arnavdugad.healthvault.ui.records
 
+import io.github.arnavdugad.healthvault.ui.assistant.Written
+import io.github.arnavdugad.healthvault.ui.assistant.InsightView
+import io.github.arnavdugad.healthvault.ui.assistant.WorkLine
+import io.github.arnavdugad.healthvault.ui.assistant.Orb
+import io.github.arnavdugad.healthvault.data.Settings
+import io.github.arnavdugad.healthvault.ai.Mind
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import android.graphics.Bitmap
@@ -66,10 +72,13 @@ import javax.inject.Inject
 data class ViewerState(val document: Document?, val pages: List<Page>, val results: List<LabResult>, val who: Profile?)
 
 @HiltViewModel
-class ViewerVm @Inject constructor(private val documents: Documents, labs: Labs, people: People, private val exporter: Exporter, private val share: Share, messages: Messages) : Vm(messages) {
+class ViewerVm @Inject constructor(private val documents: Documents, labs: Labs, private val mind: Mind, settings: Settings, people: People, private val exporter: Exporter, private val share: Share, messages: Messages) : Vm(messages) {
     private val id = MutableStateFlow<String?>(null)
     val state = id.filterNotNull().flatMapLatest { i -> combine(documents.watch(i), documents.pages(i), labs.ofDocument(i), people.now) { d, p, l, a -> ViewerState(d?.takeIf { it.profileId == null || a[it.profileId] != null }, p, l, a[d?.profileId]) } }.keep()
+    val work = mind.work; val on = mind.on.keep(); val prefs = settings.state
     fun load(i: String) { id.value = i }
+    fun again(d: Document) = act { mind.again(d.id) }
+    fun key(l: List<LabResult>) = mind.key(l)
     suspend fun page(d: Document, p: Page, width: Int, original: Boolean): Bitmap? = runCatching { documents.page(d, p, width, original) }.getOrNull()
     fun star(d: Document) = act { documents.star(d.id, !d.starred) }
     fun saveText(p: Page, t: String) = act { documents.saveText(p, t) }
@@ -80,7 +89,7 @@ class ViewerVm @Inject constructor(private val documents: Documents, labs: Labs,
 @Composable
 fun ViewerScreen(r: Viewer, vm: ViewerVm = hiltViewModel()) {
     LaunchedEffect(r.id) { vm.load(r.id) }; val nav = LocalNav.current; val c = LocalContext.current; val s = vm.state.collectAsStateWithLifecycle().value; val d = s?.document
-    var chrome by remember { mutableStateOf(true) }; var info by remember { mutableStateOf(false) }; var texts by remember { mutableStateOf(false) }; var share by remember { mutableStateOf(false) }; var delete by remember { mutableStateOf(false) }; var original by remember { mutableStateOf(false) }
+    var chrome by remember { mutableStateOf(true) }; var info by remember { mutableStateOf(false) }; var ai by remember { mutableStateOf(false) }; val work by vm.work.collectAsStateWithLifecycle(); val on by vm.on.collectAsStateWithLifecycle(); val prefs by vm.prefs.collectAsStateWithLifecycle(); var texts by remember { mutableStateOf(false) }; var share by remember { mutableStateOf(false) }; var delete by remember { mutableStateOf(false) }; var original by remember { mutableStateOf(false) }
     val pager = rememberPagerState(r.page) { (s?.pages?.size ?: d?.pages ?: (r.page + 1)).coerceAtLeast(1) }; val spot = s?.results?.firstOrNull { it.id == r.result }; var zoomed by remember { mutableStateOf(false) }
     LaunchedEffect(s?.pages?.size) { if (s != null && r.page in 0 until s.pages.size && pager.currentPage != r.page && r.page > 0) pager.scrollToPage(r.page) }
     Box(Modifier.fillMaxSize().background(if (chrome) cs.background else Color.Black)) {
@@ -97,6 +106,9 @@ fun ViewerScreen(r: Viewer, vm: ViewerVm = hiltViewModel()) {
         AnimatedVisibility(chrome && d != null, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
             Column(Modifier.fillMaxWidth().background(cs.background.copy(alpha = 0.94f)).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
                 if (pager.pageCount > 1) Text(stringResource(R.string.page_of, "${pager.currentPage + 1}", "${pager.pageCount}"), style = ty.labelMedium.digits, color = cs.onSurfaceVariant)
+                val job = d?.let { work[it.id] }; val seen = d?.insight?.takeIf { it.says && (it.from.isEmpty() || it.from == vm.key(s.results)) }
+                if (job != null) WorkLine(job, Modifier.widthIn(max = 560.dp).padding(horizontal = 6.dp))
+                else if (seen != null) Panel(Modifier.widthIn(max = 560.dp).fillMaxWidth(), onClick = { ai = true }, padding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Orb(26.dp, moving = false); Text(seen.summary.ifBlank { stringResource(R.string.what_the_ai_read_here) }, Modifier.weight(1f).padding(horizontal = 12.dp), style = ty.bodyMedium, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis); Icon(R.drawable.ic_chevron_right, tint = cs.outline, size = 20.dp) } }
                 if (d != null) Row(Modifier.widthIn(max = 560.dp).fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                     val wait = s.results.count { it.status == Verification.PENDING }
                     if (d.profileId == null) PrimaryButton(stringResource(R.string.file_it), Modifier.weight(1f)) { nav.go(Filing(d.id, true)) }
@@ -108,11 +120,14 @@ fun ViewerScreen(r: Viewer, vm: ViewerVm = hiltViewModel()) {
         }
     }
     if (d == null) return
+    if (ai) d.insight?.let { i -> Sheet(stringResource(R.string.in_short), { ai = false }) {
+        val filed = d.profileId != null; InsightView(i, if (filed) ({ m -> ai = false; nav.go(MedicineEdit(null, d.id, m.name, m.strength, m.pattern, m.duration, m.food)) }) else null, if (filed) ({ ai = false; nav.go(Receipt(d.id)) }) else null, prefs?.currency ?: "INR")
+        Written(i.model); if (on == true) SoftButton(stringResource(R.string.read_it_again), Modifier.fillMaxWidth(), R.drawable.ic_refresh) { ai = false; vm.again(d) } } }
     if (info) Sheet(stringResource(R.string.details), { info = false }) {
         Group { Line(stringResource(R.string.kind), text(d.category.res)); Hairline(); Line(stringResource(R.string.date), Format.date(d.day)); if (d.hospital.isNotBlank()) { Hairline(); Line(stringResource(R.string.place), d.hospital) }; if (d.doctorName.isNotBlank()) { Hairline(); Line(stringResource(R.string.doctor), d.doctorName) }; Hairline(); Line(stringResource(R.string.pages), "${d.pages}"); Hairline(); Line(stringResource(R.string.stored_encrypted), Format.size(d.bytes)) }
         if (d.notes.isNotBlank()) Note(d.notes, icon = R.drawable.ic_note)
         if (s.pages.any { it.original != null && it.image != null }) Group { SwitchItem(stringResource(R.string.show_the_untouched_photo), stringResource(R.string.the_original_is_always_kept_next_to_the_clea), R.drawable.ic_photo, original) { original = it } }
-        Group { Item(stringResource(R.string.edit_details), icon = R.drawable.ic_edit, onClick = { info = false; nav.go(Filing(d.id)) }); if (d.category == DocCategory.LAB && d.profileId != null) { Hairline(58.dp); Item(stringResource(R.string.read_results_again), sub = stringResource(R.string.results_you_confirmed_stay_as_they_are), icon = R.drawable.ic_refresh, onClick = { info = false; nav.go(Results(d.id)) }) }
+        Group { Item(stringResource(R.string.edit_details), icon = R.drawable.ic_edit, onClick = { info = false; nav.go(Filing(d.id)) }); if (d.category == DocCategory.LAB && d.profileId != null) { Hairline(58.dp); Item(stringResource(R.string.read_results_again), sub = stringResource(R.string.results_you_confirmed_stay_as_they_are), icon = R.drawable.ic_refresh, onClick = { info = false; nav.go(Results(d.id)) }) }; if (on == true && work[d.id] == null) { Hairline(58.dp); Item(stringResource(R.string.let_the_ai_read_it_again), icon = R.drawable.ic_spark, onClick = { info = false; vm.again(d) }) }
             if (d.category == DocCategory.PRESCRIPTION && d.profileId != null) { Hairline(58.dp); Item(stringResource(R.string.add_a_medicine_from_this), icon = R.drawable.ic_pill, onClick = { info = false; nav.go(MedicineEdit(document = d.id)) }) }; Hairline(58.dp); Item(stringResource(R.string.delete_document), icon = R.drawable.ic_trash, tint = cs.error, onClick = { info = false; delete = true }) }
     }
     if (texts) { val p = s.pages.getOrNull(pager.currentPage); var edit by remember(p?.id) { mutableStateOf(false) }; var t by remember(p?.id, p?.text) { mutableStateOf(p?.text.orEmpty()) }

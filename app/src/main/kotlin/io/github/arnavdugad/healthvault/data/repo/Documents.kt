@@ -19,6 +19,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.arnavdugad.healthvault.core.doc.DocReader
 import io.github.arnavdugad.healthvault.core.doc.DocSuggestion
 import io.github.arnavdugad.healthvault.core.lab.PageLayout
+import io.github.arnavdugad.healthvault.core.lab.Reading
 import io.github.arnavdugad.healthvault.core.scan.Enhance
 import io.github.arnavdugad.healthvault.data.Settings
 import io.github.arnavdugad.healthvault.data.db.*
@@ -99,23 +100,29 @@ class Documents @Inject constructor(
 
     private fun hash(b: Bitmap): Long { val s = Bitmap.createScaledBitmap(b, 9, 8, true); val px = IntArray(72); s.getPixels(px, 0, 9, 0, 0, 9, 8); return Enhance.dHash(IntArray(72) { val p = px[it]; ((p shr 16 and 255) * 77 + (p shr 8 and 255) * 150 + (p and 255) * 29) shr 8 }) }
 
-    fun start(id: String) { WorkManager.getInstance(context).enqueueUniqueWork("read-$id", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<ReadWorker>().setInputData(workDataOf("id" to id)).setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST).build()) }
+    fun start(id: String, fresh: Boolean = false) { WorkManager.getInstance(context).enqueueUniqueWork("read-$id", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<ReadWorker>().setInputData(workDataOf("id" to id, "fresh" to fresh)).setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST).build()) }
+    /** After the reader has learned something new, documents that came as PDF are gone over once more. Confirmed results stay as they are. */
+    suspend fun renew() { if (settings.now().reader >= READER) return; dao.ids().mapNotNull { dao.get(it) }.filter { it.file != null }.forEach { start(it.id, fresh = true) }; settings.update { it.copy(reader = READER) } }
     /** Picks up documents whose reading was cut short, for example because the phone was switched off. */
     suspend fun resume() = dao.unread().forEach { start(it.id) }
 
-    /** Reads page by page and saves after each, so a long document survives being interrupted. */
-    suspend fun read(id: String) {
+    /**
+     * Takes the text a PDF carries first: it is exact and there within moments. Pictures are only read where that leaves a doubt.
+     * Every page is saved as soon as it is done, so a long document survives being interrupted. With [fresh], finished pages are read anew.
+     */
+    suspend fun read(id: String, fresh: Boolean = false) {
         val d = dao.get(id) ?: return
         dao.ocr(id, OcrState.RUNNING)
-        val hindi = settings.now().readHindi; var failed = 0
-        for (p in dao.pageList(id)) {
-            if (p.layout != null) continue
+        val hindi = settings.now().readHindi; var failed = 0; val left = dao.pageList(id).filter { fresh || it.layout == null }
+        suspend fun keep(p: Page, l: PageLayout) = dao.savePages(listOf(p.copy(text = if (p.edited) p.text else l.text(), layout = AppJson.encodeToString(l), seen = null)))
+        val own = if (d.file == null) emptyMap() else left.associate { it.number to pdf.text(d.file, it.number) }
+        left.forEach { p -> own[p.number]?.takeIf { !Reading.doubtful(it, p.number) }?.let { keep(p, it) } }
+        for (p in left.filter { Reading.doubtful(own[it.number], it.number) }) {
             try {
                 val image = page(d, p, 2200, cached = false)
                 if (p.number == 0 && d.thumb == null) thumb(d, image)
-                val layout = ocr.read(image, hindi)
-                dao.savePages(listOf(p.copy(text = layout.text(), layout = AppJson.encodeToString(layout))))
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { failed++ }
+                keep(p, Reading.combine(own[p.number], ocr.read(image, hindi)))
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { own[p.number]?.let { keep(p, it) } ?: failed++ }
         }
         dao.ocr(id, if (failed == d.pages) OcrState.FAILED else OcrState.DONE)
         dao.get(id)?.let { index.document(it, dao.pageList(id)) }
@@ -159,10 +166,10 @@ class Documents @Inject constructor(
     }
     suspend fun sweep() = withContext(Dispatchers.IO) { vault.sweep(dao.usedFiles().toSet()) }
 
-    companion object { const val MAX_PDF = 200L * 1024 * 1024; const val MAX_IMAGE = 60L * 1024 * 1024; const val MAX_PAGES = 400 }
+    companion object { const val MAX_PDF = 200L * 1024 * 1024; const val MAX_IMAGE = 60L * 1024 * 1024; const val MAX_PAGES = 400; private const val READER = 2 }
 }
 
 @HiltWorker
-class ReadWorker @AssistedInject constructor(@Assisted c: Context, @Assisted p: WorkerParameters, private val documents: Documents) : CoroutineWorker(c, p) {
-    override suspend fun doWork(): Result { documents.read(inputData.getString("id") ?: return Result.failure()); return Result.success() }
+class ReadWorker @AssistedInject constructor(@Assisted c: Context, @Assisted p: WorkerParameters, private val documents: Documents, private val labs: Labs) : CoroutineWorker(c, p) {
+    override suspend fun doWork(): Result { val id = inputData.getString("id") ?: return Result.failure(); if (inputData.getBoolean("fresh", false)) labs.reread(id) else documents.read(id); return Result.success() }
 }

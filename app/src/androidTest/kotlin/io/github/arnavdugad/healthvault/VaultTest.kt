@@ -39,7 +39,7 @@ class VaultTest {
     @Test fun aLockedPersonIsNowhereUntilTheirPin() = runBlocking {
         val a = person(); val b = person("Rohan Example", "rohan", Relation.SPOUSE, 1); parts.care.save(Doctor(name = "Dr. Sample")); parts.people.save(Fact(profileId = b.id, kind = FactKind.CONDITION, title = "Migraine sample"))
         assertEquals(1, parts.search.run("migraine").hits.size); parts.people.setPin(b, "2468"); parts.people.close(b.id); parts.people.now.first { it.visible.size == 1 }
-        assertEquals(listOf(a.id), parts.people.current().visibleIds); assertEquals(0, parts.search.run("migraine").hits.size); assertTrue(parts.people.facts.first().isEmpty()); assertFalse(parts.assistant.ask("summary of rohan").lines.any { it.value.contains("Migraine") })
+        assertEquals(listOf(a.id), parts.people.current().visibleIds); assertEquals(0, parts.search.run("migraine").hits.size); assertTrue(parts.people.facts.first().isEmpty()); assertFalse(parts.librarian.forQuestion("summary of rohan", 9000).facts.any { it.line.contains("Migraine") })
         val locked = parts.people.get(b.id)!!; assertFalse(parts.people.open(locked, "0000")); assertTrue(parts.people.open(locked, "2468")); parts.people.now.first { it.visible.size == 2 }; assertEquals(1, parts.search.run("migraine").hits.size)
         parts.lock.lockNow(); parts.people.now.first { it.visible.size == 1 }; parts.lock.unlock()
     }

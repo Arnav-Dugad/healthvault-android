@@ -24,6 +24,7 @@ val parts: Parts get() = Parts.of(app)
 fun shell(c: String) = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c).use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes().decodeToString() }
 
 fun fresh(onboarded: Boolean = true) = runBlocking {
+    parts.ai.pretend(null, null)
     parts.db.clearAllTables(); parts.vault.clear(); parts.settings.clear(); parts.settings.update { it.copy(onboarded = onboarded, blockScreenshots = false, autoUpdate = false) }; parts.lock.unlock()
     parts.people.now.first { it.everyone.isEmpty() }; parts.reminders.reschedule()
 }

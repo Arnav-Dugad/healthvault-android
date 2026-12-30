@@ -1,5 +1,9 @@
 package io.github.arnavdugad.healthvault.ui.visits
 
+import androidx.compose.animation.animateContentSize
+import kotlinx.coroutines.flow.MutableStateFlow
+import io.github.arnavdugad.healthvault.ui.assistant.Working
+import io.github.arnavdugad.healthvault.ai.Mind
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import android.content.Context
@@ -34,9 +38,12 @@ import javax.inject.Inject
 data class VisitsState(val audience: Audience, val visits: List<Appointment>, val doctors: List<Doctor>, val documents: List<Document>)
 
 @HiltViewModel
-class VisitsVm @Inject constructor(private val care: Care, private val people: People, documents: Documents, messages: Messages) : Vm(messages) {
+class VisitsVm @Inject constructor(private val care: Care, private val people: People, documents: Documents, private val mind: Mind, messages: Messages) : Vm(messages) {
     val state = combine(people.now, care.appointments, care.doctors, documents.all, ::VisitsState).keep()
     fun choose(p: Profile?) = act { people.select(p?.id) }
+    val on = mind.on.keep(); val ideas = MutableStateFlow<List<String>?>(null); val busy = MutableStateFlow(false)
+    /** Asks the model for questions. They are only offered; the user adds the ones that fit. */
+    fun suggest(a: Appointment, p: Profile, d: Doctor?) = act { busy.value = true; try { ideas.value = mind.questions(p, a, d) } finally { busy.value = false } }
     fun save(a: Appointment, then: () -> Unit = {}) = act { care.save(a); then() }
     fun delete(a: Appointment, then: () -> Unit) = act { then(); care.delete(a); messages.undo({ it.getString(R.string.appointment_deleted) }) { act { care.save(a) } } }
     fun save(d: Doctor, then: (Doctor) -> Unit = {}) = act { care.save(d); then(d) }
@@ -61,13 +68,19 @@ fun VisitsScreen(vm: VisitsVm = hiltViewModel()) {
 
 @Composable
 fun VisitScreen(r: VisitView, vm: VisitsVm = hiltViewModel()) {
+    val on by vm.on.collectAsStateWithLifecycle(); val ideas by vm.ideas.collectAsStateWithLifecycle(); val busy by vm.busy.collectAsStateWithLifecycle()
     val s = vm.state.collectAsStateWithLifecycle().value; val nav = LocalNav.current; val c = LocalContext.current; val v = s?.visits?.firstOrNull { it.id == r.id }; var delete by remember { mutableStateOf(false) }; var done by remember { mutableStateOf(false) }; var cal by remember { mutableStateOf(false) }
     Screen(v?.title ?: stringResource(R.string.appointment), nav::back, sub = v?.let { listOfNotNull(Format.dateTime(c, it.at), s.audience[it.profileId]?.name).joinToString(" · ") }, actions = { if (v != null) RoundButton(R.drawable.ic_edit, stringResource(R.string.edit)) { nav.go(VisitEdit(v.id)) } }) {
         if (s == null) { items(3) { Skeleton() }; return@Screen }; if (v == null) { item { Empty(R.drawable.ic_calendar, stringResource(R.string.not_found), stringResource(R.string.this_appointment_was_deleted_or_belongs_to_s)) }; return@Screen }
         val d = s.doctors.firstOrNull { it.id == v.doctorId }; val planned = v.state == VisitState.PLANNED
         item("who") { Group { if (d != null) { Item(d.name, sub = listOf(d.specialty, d.hospital).filter(String::isNotBlank).joinToString(" · "), icon = R.drawable.ic_stethoscope, trailing = if (d.phone.isNotBlank()) ({ RoundButton(R.drawable.ic_phone, stringResource(R.string.call_291a), tint = cs.primary) { dial(c, d.phone) } }) else ({})); Hairline() }; if (v.place.isNotBlank()) { Line(stringResource(R.string.place), v.place); Hairline() }; Line(stringResource(R.string.status), text(v.state.res)); v.followUpDay?.let { Hairline(); Line(stringResource(R.string.follow_up_a931), Format.date(it)) } } }
-        if (planned) item("prep") { PrimaryButton(stringResource(R.string.prepare_a_summary_for_the_doctor), Modifier.fillMaxWidth(), R.drawable.ic_report) { nav.go(Summary(v.profileId, v.id)) } }
+        if (planned) item("prep") { PrimaryButton(stringResource(R.string.make_a_pdf_for_the_doctor), Modifier.fillMaxWidth(), R.drawable.ic_report) { nav.go(Summary(v.profileId, v.id)) } }
         item("qt") { SectionTitle(stringResource(R.string.questions_to_ask)) }; item("q") { CheckList(v.questions, stringResource(R.string.add_a_question)) { vm.save(v.copy(questions = it)) } }
+        val who = s.audience[v.profileId]; if (planned && on == true && who != null) item("ideas") { val open = ideas?.filter { i -> v.questions.none { it.text == i } }
+            Column(Modifier.animateContentSize(), Arrangement.spacedBy(10.dp)) { if (busy) Working(stringResource(R.string.looking_for_good_questions_in_the_records))
+                else if (open == null) SoftButton(stringResource(R.string.suggest_questions), icon = R.drawable.ic_spark) { vm.suggest(v, who, d) }
+                else if (open.isEmpty()) Text(if (ideas!!.isEmpty()) stringResource(R.string.the_records_gave_no_good_question_this_time) else stringResource(R.string.all_suggestions_are_on_your_list), color = cs.onSurfaceVariant, style = ty.bodyMedium)
+                else { Text(stringResource(R.string.suggested_from_the_records_tap_to_add), color = cs.onSurfaceVariant, style = ty.bodySmall); Group { open.forEachIndexed { i, q -> if (i > 0) Hairline(58.dp); Item(q, icon = R.drawable.ic_plus, onClick = { vm.save(v.copy(questions = v.questions + Check(q))) }, trailing = {}) } } } } }
         item("ct") { SectionTitle(stringResource(R.string.take_along)) }; item("c") { CheckList(v.checklist, stringResource(R.string.reports_medicines_insurance_card)) { vm.save(v.copy(checklist = it)) } }
         val docs = s.documents.filter { it.id in v.documentIds }; if (docs.isNotEmpty()) { item("dt") { SectionTitle(stringResource(R.string.documents)) }; item("d") { Group { docs.forEachIndexed { i, x -> if (i > 0) Hairline(78.dp); DocRow(x, null) { nav.go(Viewer(x.id)) } } } } }
         if (v.notes.isNotBlank()) item("n") { Note(v.notes, icon = R.drawable.ic_note) }

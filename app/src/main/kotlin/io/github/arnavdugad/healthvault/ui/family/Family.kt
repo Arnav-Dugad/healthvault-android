@@ -1,5 +1,9 @@
 package io.github.arnavdugad.healthvault.ui.family
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.Job
+import io.github.arnavdugad.healthvault.ui.assistant.MindPanel
+import io.github.arnavdugad.healthvault.ai.*
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import android.graphics.Bitmap
@@ -60,10 +64,14 @@ import javax.inject.Inject
 data class FamilyState(val audience: Audience, val labs: List<LabResult>, val documents: List<Document>, val meds: List<Medication>, val visits: List<Appointment>, val facts: List<Fact>, val contacts: List<EmergencyContact>, val doctors: List<Doctor>, val measures: List<Measurement>)
 
 @HiltViewModel
-class FamilyVm @Inject constructor(@ApplicationContext private val context: android.content.Context, private val people: People, private val labs: LabDao, private val docs: DocumentDao, private val careDao: CareDao, private val eraser: PersonEraser, private val lock: AppLock, messages: Messages) : Vm(messages) {
+class FamilyVm @Inject constructor(@ApplicationContext private val context: android.content.Context, private val people: People, private val labs: LabDao, private val docs: DocumentDao, private val careDao: CareDao, private val eraser: PersonEraser, private val mind: Mind, private val lock: AppLock, messages: Messages) : Vm(messages) {
     private data class A(val a: Audience, val l: List<LabResult>, val d: List<Document>, val m: List<Medication>, val v: List<Appointment>)
     /** Everybody who is visible, whoever is selected at the moment. */
     val state = combine(people.now.flatMapLatest { a -> combine(labs.confirmed(a.visibleIds), docs.all(a.visibleIds), careDao.medications(a.visibleIds), careDao.appointments(a.visibleIds), labs.measurements(a.visibleIds)) { l, d, m, v, x -> A(a, l, d, m, v) to x } }, people.facts, people.contacts, careDao.doctors()) { (x, ms), f, c, dr -> FamilyState(x.a, x.l, x.d, x.m, x.v, f, c, dr, ms) }.keep()
+    val on = mind.on.keep(); val live = MutableStateFlow<Pair<String, Reply>?>(null); private var writing: Job? = null
+    /** Changes whenever something changes that an overview would mention. */
+    fun key(s: FamilyState, id: String) = mind.key(s.labs.filter { it.profileId == id }) + "-" + listOf(s.meds.filter { it.profileId == id && it.running }.map { it.name + it.strength + it.plan }, s.facts.filter { it.profileId == id }.map { it.title + it.detail }, s.visits.filter { it.profileId == id && it.state == VisitState.PLANNED }.map { it.title + it.at }).hashCode().toString(16)
+    fun overview(p: Profile, key: String) { writing?.cancel(); writing = act { try { mind.overview(p, key).collect { live.value = p.id to it } } finally { if (live.value?.second?.phase != Phase.DONE) live.value = null } } }
     fun select(p: Profile) = act { people.select(p.id) }
     suspend fun open(p: Profile, pin: String) = people.open(p, pin)
     fun hide(p: Profile) = people.close(p.id)
@@ -105,13 +113,16 @@ fun FamilyScreen(vm: FamilyVm = hiltViewModel()) {
 /** One person: what matters first, then the way into everything that belongs to them. */
 @Composable
 fun PersonScreen(r: PersonView, vm: FamilyVm = hiltViewModel()) {
+    val on by vm.on.collectAsStateWithLifecycle(); val live by vm.live.collectAsStateWithLifecycle()
     val s = vm.state.collectAsStateWithLifecycle().value; val nav = LocalNav.current; val c = LocalContext.current; val p = s?.audience?.get(r.id); var fact by remember { mutableStateOf<Fact?>(null) }; var contact by remember { mutableStateOf<EmergencyContact?>(null) }
     Screen(p?.name ?: stringResource(R.string.person), nav::back, actions = { if (p != null) RoundButton(R.drawable.ic_edit, stringResource(R.string.edit)) { nav.go(PersonEdit(p.id)) } }, big = false) {
         if (s == null) { items(3) { Skeleton(height = 120.dp) }; return@Screen }; if (p == null) { item { Empty(R.drawable.ic_lock, stringResource(R.string.hidden), stringResource(R.string.open_this_person_from_the_family_screen_firs)) }; return@Screen }
         val bmi = s.measures.firstOrNull { it.profileId == p.id && it.kind == MeasureKind.WEIGHT }; val doctor = s.doctors.firstOrNull { it.id == p.primaryDoctorId }
         item("head") { Column(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) { Avatar(p, 104.dp); Text(p.name, Modifier.padding(top = 14.dp), style = ty.headlineLarge); Text(listOfNotNull(text(p.relation.res), p.birthDay?.let { Format.age(c, it) }, p.sex?.let { text(it.res) }).joinToString(" · "), color = cs.onSurfaceVariant, style = ty.bodyMedium) } }
         item("go") { Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), Arrangement.spacedBy(10.dp)) { @Composable fun quick(i: Int, t: String, f: () -> Unit) = Panel(Modifier.weight(1f), onClick = f, padding = PaddingValues(vertical = 14.dp, horizontal = 6.dp)) { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { Icon(i, tint = cs.primary); Text(t, Modifier.padding(top = 6.dp), style = ty.labelMedium, maxLines = 1) } }
-            quick(R.drawable.ic_history, stringResource(R.string.timeline)) { nav.go(Timeline(p.id)) }; quick(R.drawable.ic_report, stringResource(R.string.summary)) { nav.go(Summary(p.id)) }; quick(R.drawable.ic_compare, stringResource(R.string.compare)) { nav.go(Compare(p.id)) }; quick(R.drawable.ic_emergency, stringResource(R.string.card)) { nav.go(Emergency(p.id)) } } }
+            quick(R.drawable.ic_history, stringResource(R.string.timeline)) { nav.go(Timeline(p.id)) }; quick(R.drawable.ic_report, stringResource(R.string.pdf)) { nav.go(Summary(p.id)) }; quick(R.drawable.ic_compare, stringResource(R.string.compare)) { nav.go(Compare(p.id)) }; quick(R.drawable.ic_emergency, stringResource(R.string.card)) { nav.go(Emergency(p.id)) } } }
+        val key = vm.key(s, p.id); val brief = p.brief; val reply = live?.takeIf { it.first == p.id }?.second
+        if (on == true && (s.labs.any { it.profileId == p.id } || s.meds.any { it.profileId == p.id } || s.facts.any { it.profileId == p.id }) || brief != null) item("ai") { MindPanel(stringResource(R.string.overview), brief?.text.orEmpty(), reply, brief?.model.orEmpty(), nav, stale = brief?.key != key, again = if (on == true) ({ vm.overview(p, key) }) else null) }
         val latest = s.labs.filter { it.profileId == p.id }.groupBy { it.seriesKey }.map { it.value.first() }; val out = latest.filter { it.rangeStatus == RangeStatus.ABOVE || it.rangeStatus == RangeStatus.BELOW }
         if (latest.isNotEmpty()) { item("lt") { SectionTitle(stringResource(R.string.latest_results), action = stringResource(R.string.see_all)) { vm.select(p); nav.tab(Health) } }; item("l") { Group { Item(if (out.isEmpty()) stringResource(R.string.every_latest_result_is_within_its_labs_range) else pluralStringResource(R.plurals.latest_results_are_outside_their_labs_range, out.size, out.size), sub = pluralStringResource(R.plurals.tests_on_record, latest.size, latest.size), icon = R.drawable.ic_flask, onClick = { vm.select(p); nav.tab(Health) }); out.sortedByDescending { it.day }.take(4).forEach { l -> Hairline(); ResultRow(l, sub = Format.long(c, l.day), onClick = { nav.go(Test(p.id, l.seriesKey)) }) } } } }
         val ms = s.measures.filter { it.profileId == p.id }.groupBy { it.kind to it.name }.values.map { it.first() }; if (ms.isNotEmpty()) { item("mt") { SectionTitle(stringResource(R.string.measured_at_home)) }; item("m") { Group { ms.forEachIndexed { i, m -> if (i > 0) Hairline(58.dp); Item(m.title, sub = Format.dateTime(c, m.at), icon = m.kind.icon, onClick = { nav.go(Measures(p.id, m.kind.name, m.name)) }, trailing = { Value(m.shown, m.unit) }) } } } }

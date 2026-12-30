@@ -12,6 +12,8 @@ import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Upsert
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import io.github.arnavdugad.healthvault.core.ai.Insight
 import io.github.arnavdugad.healthvault.core.lab.Box
 import io.github.arnavdugad.healthvault.core.meds.DosePlan
 import io.github.arnavdugad.healthvault.core.search.RecordType
@@ -23,6 +25,10 @@ val AppJson = Json { ignoreUnknownKeys = true; encodeDefaults = false; explicitN
 class Converters {
     @TypeConverter fun box(b: Box?) = b?.let { "${it.x0},${it.y0},${it.x1},${it.y1}" }
     @TypeConverter fun box(s: String?) = s?.split(',')?.map { it.toFloat() }?.let { Box(it[0], it[1], it[2], it[3]) }
+    @TypeConverter fun insight(i: Insight?) = i?.let { AppJson.encodeToString(it) }
+    @TypeConverter fun insight(s: String?): Insight? = s?.let { runCatching { AppJson.decodeFromString<Insight>(it) }.getOrNull() }
+    @TypeConverter fun brief(b: Brief?) = b?.let { AppJson.encodeToString(it) }
+    @TypeConverter fun brief(s: String?): Brief? = s?.let { runCatching { AppJson.decodeFromString<Brief>(it) }.getOrNull() }
     @TypeConverter fun plan(p: DosePlan) = AppJson.encodeToString(p)
     @TypeConverter fun plan(s: String) = AppJson.decodeFromString<DosePlan>(s)
     @TypeConverter fun checks(l: List<Check>) = AppJson.encodeToString(l)
@@ -37,6 +43,7 @@ class Converters {
     @Query("SELECT * FROM profile WHERE id = :id") suspend fun get(id: String): Profile?
     @Upsert suspend fun save(p: Profile)
     @Query("DELETE FROM profile WHERE id = :id") suspend fun delete(id: String)
+    @Query("UPDATE profile SET brief = :b WHERE id = :id") suspend fun brief(id: String, b: Brief?)
     @Query("SELECT * FROM fact ORDER BY critical DESC, title") fun facts(): Flow<List<Fact>>
     @Upsert suspend fun save(f: Fact)
     @Delete suspend fun delete(f: Fact)
@@ -56,8 +63,12 @@ class Converters {
     @Query("SELECT * FROM document WHERE sha256 = :hash LIMIT 1") suspend fun byHash(hash: String): Document?
     @Query("SELECT * FROM document WHERE imageHash IS NOT NULL") suspend fun hashed(): List<Document>
     @Query("SELECT * FROM document WHERE ocr IN ('PENDING','RUNNING')") suspend fun unread(): List<Document>
+    @Query("SELECT id FROM document") suspend fun ids(): List<String>
     @Upsert suspend fun save(d: Document)
     @Query("UPDATE document SET ocr = :s WHERE id = :id") suspend fun ocr(id: String, s: OcrState)
+    @Query("UPDATE document SET insight = :i WHERE id = :id") suspend fun insight(id: String, i: Insight?)
+    @Query("UPDATE page SET seen = :s WHERE id = :id") suspend fun seen(id: String, s: String?)
+    @Query("SELECT id FROM document WHERE insight IS NULL AND ocr = 'DONE' ORDER BY createdAt DESC") fun unstudied(): Flow<List<String>>
     @Query("UPDATE document SET starred = :on WHERE id = :id") suspend fun star(id: String, on: Boolean)
     @Query("DELETE FROM document WHERE id = :id") suspend fun delete(id: String)
     @Query("SELECT * FROM page WHERE documentId = :id ORDER BY number") fun pages(id: String): Flow<List<Page>>
@@ -73,10 +84,11 @@ class Converters {
     @Query("SELECT * FROM lab WHERE documentId = :id ORDER BY page, rowid") suspend fun listOfDocument(id: String): List<LabResult>
     @Query("SELECT documentId, COUNT(*) AS n FROM lab WHERE status = 'PENDING' AND documentId IS NOT NULL AND profileId IN (:who) GROUP BY documentId") fun waiting(who: List<String>): Flow<List<Waiting>>
     @Query("SELECT * FROM lab WHERE id = :id") suspend fun get(id: String): LabResult?
+    @Query("DELETE FROM lab WHERE documentId = :id AND status = 'PENDING' AND id NOT IN (:keep)") suspend fun clearPendingBut(id: String, keep: List<String>)
+    @Transaction suspend fun replacePending(id: String, l: List<LabResult>) { clearPendingBut(id, l.map { it.id }); val sure = listOfDocument(id).filter { it.status != Verification.PENDING }.map { it.id }.toSet(); saveAll(l.filter { it.id !in sure }) }
     @Upsert suspend fun save(l: LabResult)
     @Upsert suspend fun saveAll(l: List<LabResult>)
     @Delete suspend fun delete(l: LabResult)
-    @Query("DELETE FROM lab WHERE documentId = :id AND status = 'PENDING'") suspend fun clearPending(id: String)
     @Query("SELECT * FROM alias") suspend fun aliases(): List<TestAlias>
     @Upsert suspend fun save(a: TestAlias)
     @Query("SELECT * FROM measurement WHERE profileId IN (:who) ORDER BY at DESC") fun measurements(who: List<String>): Flow<List<Measurement>>
@@ -200,8 +212,8 @@ abstract class HealthDb : RoomDatabase() {
     abstract fun search(): SearchDao
     abstract fun dump(): DumpDao
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
         /** Every schema change adds one here. There is no destructive fallback: records are never thrown away to upgrade. */
-        val MIGRATIONS: Array<Migration> = emptyArray()
+        val MIGRATIONS: Array<Migration> = arrayOf(object : Migration(1, 2) { override fun migrate(db: SupportSQLiteDatabase) { db.execSQL("ALTER TABLE profile ADD COLUMN brief TEXT"); db.execSQL("ALTER TABLE document ADD COLUMN insight TEXT"); db.execSQL("ALTER TABLE page ADD COLUMN seen TEXT") } })
     }
 }

@@ -5,7 +5,7 @@
 | When | To | What the other side learns |
 |---|---|---|
 | Update check, once a day, can be switched off | GitHub | That a HealthVault app at your internet address asked for the newest version |
-| Optional language model, only after you tap download | huggingface.co | That your internet address downloaded that model |
+| Optional AI, only after you tap download | huggingface.co | That your internet address downloaded that model |
 | When you share, print or save a file | Whoever you choose | The contents of that file, no longer encrypted. The app says so first |
 
 There is no account, server, advertising, analytics or crash reporting. ML Kit's components for sending usage statistics are removed from the app. Unencrypted connections are blocked.
@@ -25,6 +25,14 @@ There is no account, server, advertising, analytics or crash reporting. ML Kit's
 - One person's records can have a PIN of their own. They then stay out of lists, search, answers and widgets until it is entered.
 - **The lock is a door in the app, not part of the encryption.** Reminders have to read the medicines while the app is locked.
 
+## Arnav AI
+
+- It runs on the phone. Records, questions and answers are never sent anywhere; the download is the only connection it needs.
+- The address, size and SHA-256 of both models are fixed in the app. A file that differs is deleted.
+- It sees only what you may see at that moment: confirmed results, and people who are not hidden behind their own PIN.
+- It has no tools. It cannot change records, open links or send anything. What it suggests for a document is filed only when you confirm.
+- What it wrote about documents and people is stored in the encrypted database. Conversations are not stored.
+
 ## Plain copies
 
 - A file you share is written to a private folder that only the chosen app may read. The folder is emptied at every start and shortly after sharing.
@@ -42,7 +50,7 @@ There is no account, server, advertising, analytics or crash reporting. ML Kit's
 |---|---|
 | Camera | Scanning. Asked for on first use |
 | Notifications, exact alarms, start after boot, vibration | Reminders |
-| Internet, network state | Updates and the optional model |
+| Internet, network state | Updates and the optional AI |
 | Install packages, update without asking | Installing HealthVault's own updates |
 | Biometrics | App lock |
 

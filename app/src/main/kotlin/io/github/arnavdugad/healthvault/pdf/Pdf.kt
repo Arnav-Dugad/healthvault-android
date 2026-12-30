@@ -11,6 +11,7 @@ import android.graphics.pdf.PdfRenderer
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.arnavdugad.healthvault.core.lab.PageLayout
 import io.github.arnavdugad.healthvault.data.vault.FileVault
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ class PdfService : Service() {
                 }
             }
         } catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
+        override fun text(pdf: ParcelFileDescriptor, page: Int): String? = try { PdfText.read(pdf, page) } catch (_: Exception) { null } catch (_: LinkageError) { null }
     }
     override fun onBind(intent: Intent?): IBinder = binder
 }
@@ -69,6 +71,8 @@ class PdfPages @Inject constructor(@ApplicationContext private val context: Cont
 
     suspend fun count(file: String): Int = withContext(Dispatchers.IO) { lock.withLock { val n = guard { it.pages(descriptor(file)) }; if (n < 0) throw PdfUnreadable(n == -2); n } }
     suspend fun render(file: String, page: Int, width: Int): Bitmap = withContext(Dispatchers.IO) { lock.withLock { guard { it.render(descriptor(file), page, width) } ?: throw PdfUnreadable(false) } }
+    /** The page's own characters, exactly as the laboratory's program wrote them. Null for scans, and where the phone cannot read them. */
+    suspend fun text(file: String, page: Int): PageLayout? = withContext(Dispatchers.IO) { lock.withLock { runCatching { guard { it.text(descriptor(file), page) } }.getOrNull()?.let(PdfText::parse) } }
     suspend fun close() = lock.withLock { open?.second?.close(); open = null; link?.let { runCatching { context.unbindService(it) } }; link = null; service = null }
 
     private suspend fun <T> guard(block: (IPdf) -> T): T = try { block(connect()) } catch (e: android.os.RemoteException) { service = null; throw PdfUnreadable(false) }

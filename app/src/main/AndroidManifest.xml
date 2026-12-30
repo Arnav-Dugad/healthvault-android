@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Only for the download of the AI model, which the user starts and can watch. -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
@@ -52,6 +54,11 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+
+        <!-- The model runs on the graphics chip where the phone offers these. -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <service android:name=".ai.ModelJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Draws pages of PDF files that came from elsewhere. It has no permissions and cannot reach any record. -->
         <service android:name=".pdf.PdfService" android:exported="false" android:isolatedProcess="true" />

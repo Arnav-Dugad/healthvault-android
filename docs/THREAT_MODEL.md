@@ -9,7 +9,8 @@ What is protected: medical records, who they belong to, and the fact that a cert
 | Storage copied to a computer | The key cannot be taken out of the Keystore | An attacker who controls the running phone |
 | Another app reads the data | App sandbox; no exported provider; shared files open only to the chosen app | The app you share with |
 | Hostile PDF or picture | Size and type checks; PDFs drawn in an isolated process without network or files | A flaw in Android's picture decoder or in ML Kit, which run in the app's process |
-| Text in a document that tries to give the assistant orders | Answers are made by rules; document text is treated as data; the model has no tools and its numbers are checked | Odd wording from the optional model |
+| Text in a document that tries to give the AI orders | The model has no tools and no network; document text is marked as data; every sentence of an answer is checked against the records | Odd wording, or a misleading sentence without numbers |
+| The AI invents something | Numbers and range words must agree with the cited record; sentences that fail are removed; results it reads must be printed on the page and be confirmed | A wrong connection between two true facts. Answers show their sources for this reason |
 | Backup file falls into wrong hands | AES-256-GCM, slow key derivation, weak passwords refused | A password that can be guessed |
 | Damaged or altered backup | Every chunk is authenticated; checked before restoring; restored in one transaction | |
 | False update | HTTPS, checksum, same signing key, higher version | Theft of the signing key |

@@ -63,7 +63,7 @@ class Exporter @Inject constructor(@ApplicationContext private val app: Context,
         val c = context; val d = data(r.profile, r.from, r.to, r.excluded); val p = r.profile; val sources = LinkedHashMap<String, Int>()
         fun ref(id: String?): String { val doc = d.documents.firstOrNull { it.id == id } ?: return ""; return "[" + sources.getOrPut(doc.id) { sources.size + 1 } + "]" }
         val pdf = PdfReport(c, c.getString(R.string.made_with_healthvault_on_a_personal_record_n, Format.date(LocalDate.now())))
-        pdf.text(if (r.forVisit != null) c.getString(R.string.summary_for_your_appointment) else c.getString(R.string.medical_summary), pdf.small, after = 2f)
+        pdf.text(if (r.forVisit != null) c.getString(R.string.records_for_your_appointment) else c.getString(R.string.health_records), pdf.small, after = 2f)
         pdf.text(p.name, pdf.title, after = 4f)
         pdf.text(if (r.from == null) c.getString(R.string.all_records_until, Format.date(r.to)) else c.getString(R.string.records_from_to, Format.date(r.from), Format.date(r.to)), pdf.small, after = 2f)
         r.forVisit?.let { v -> pdf.text(listOf(v.title, d.doctors.firstOrNull { it.id == v.doctorId }?.name, Format.dateTime(c, v.at)).filterNot { it.isNullOrBlank() }.joinToString(" · "), pdf.strong, after = 6f) }
@@ -100,7 +100,7 @@ class Exporter @Inject constructor(@ApplicationContext private val app: Context,
         r.forVisit?.questions?.takeIf { it.isNotEmpty() }?.let { q -> pdf.heading(c.getString(R.string.questions_to_ask)); q.forEach { pdf.text("•  " + it.text) } }
         if (Section.VACCINES in r.sections && d.vaccines.isNotEmpty()) { pdf.heading(c.getString(R.string.vaccinations)); pdf.table(listOf(2f, 1f, 2f), listOf(c.getString(R.string.vaccine), c.getString(R.string.date), c.getString(R.string.place)), d.vaccines.map { listOf("${it.vaccine} (${it.dose}${it.totalDoses?.let { t -> "/$t" } ?: ""})", Format.date(LocalDate.ofEpochDay(it.day!!)), it.place) }, 0) }
         if (Section.SOURCES in r.sections && sources.isNotEmpty()) { pdf.heading(c.getString(R.string.source_documents)); sources.forEach { (id, n) -> d.documents.first { it.id == id }.let { pdf.text("[$n]  " + listOf(it.title, it.hospital, it.doctorName, Format.date(LocalDate.ofEpochDay(it.day))).filter(String::isNotBlank).joinToString(" · ")) } } }
-        val f = vault.shareFile(c.getString(R.string.medical_summary) + " ${p.name} ${LocalDate.now()}.pdf"); f.outputStream().use(pdf::write); f
+        val f = vault.shareFile(c.getString(R.string.health_records) + " ${p.name} ${LocalDate.now()}.pdf"); f.outputStream().use(pdf::write); f
     }
 
     // ---- tables and structured data --------------------------------------------------------------------------------

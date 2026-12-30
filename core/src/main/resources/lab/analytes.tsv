@@ -115,3 +115,9 @@ UCRE	Urine creatinine	Urine creatinine	URINE	URINE	mg/dL	N	creatinine urine;urin
 UACR	Urine albumin/creatinine ratio	ACR	URINE	URINE	mg/g	N	albumin creatinine ratio;microalbumin creatinine ratio;microalbumin albumin creatinine ratio;acr;urine albumin creatinine ratio;microalbumin albumin cre atinine ratio	mg/g
 BGRP	Blood group	Blood group	BLOOD	BLOOD		Q	blood group;abo group;blood grouping;abo blood group;blood group abo	
 RHF	Rh factor	Rh factor	BLOOD	BLOOD		Q	rh factor;rh typing;rh type;rhesus factor;rh d typing	
+DELB	Delta bilirubin	Delta bilirubin	LIVER	BLOOD	mg/dL	N	delta bilirubin;bilirubin delta	mg/dL;umol/L
+UHYA	Urine hyaline casts	Hyaline casts	URINE	URINE	/LPF	Q	hyaline;hyaline casts;hyaline cast	/LPF
+UGRA	Urine granular casts	Granular casts	URINE	URINE	/LPF	Q	granular;granular casts;granular cast	/LPF
+UWAX	Urine waxy casts	Waxy casts	URINE	URINE	/LPF	Q	waxy;waxy casts;waxy cast	/LPF
+UWCC	Urine white cell casts	WBC casts	URINE	URINE	/LPF	Q	wbc casts;wbc cast;white cell casts	/LPF
+URCC	Urine red cell casts	RBC casts	URINE	URINE	/LPF	Q	rbc casts;rbc cast;red cell casts	/LPF

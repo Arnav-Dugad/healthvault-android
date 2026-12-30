@@ -6,7 +6,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-enum class LabWarning { NAME_UNSURE, UNIT_UNKNOWN, NO_RANGE, OCR_FIXED, DECIMAL_CHECK, CONFLICT, NO_HEADER }
+enum class LabWarning { NAME_UNSURE, UNIT_UNKNOWN, UNIT_FIXED, NO_RANGE, OCR_FIXED, DECIMAL_CHECK, CONFLICT, NO_HEADER, AI_DIFFERS, AI_ONLY }
 
 /** One result as printed. Nothing in here is filled in when the page did not say it. */
 data class LabFinding(
@@ -31,6 +31,9 @@ data class LabFinding(
     val status get() = range?.status(value, comparator, valueText) ?: RangeStatus.UNKNOWN
 }
 
+/** A cell of a result table that is empty or unreadable although the table has a column for it. Worth a second, closer look. */
+data class Gap(val kind: Kind, val cell: Box, val value: Box?, val analyte: Analyte) { enum class Kind { UNIT, RANGE, VALUE } }
+
 /**
  * Reads result tables by where the words stand on the page, not by the order a PDF or an OCR engine lists them.
  * That order is often wrong: it pairs one test's value with the next test's range.
@@ -47,7 +50,12 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
         val source = StringBuilder()
     }
 
-    fun parse(pages: List<PageLayout>, sex: Sex? = null): List<LabFinding> {
+    /** Cells on this page that recognition left empty or garbled. */
+    fun gaps(page: PageLayout): List<Gap> { val g = ArrayList<Gap>(); parse(listOf(page), null, g); return g }
+
+    fun parse(pages: List<PageLayout>, sex: Sex? = null): List<LabFinding> = parse(pages, sex, null)
+
+    private fun parse(pages: List<PageLayout>, sex: Sex?, gaps: MutableList<Gap>?): List<LabFinding> {
         val out = ArrayList<LabFinding>()
         var heads: List<Head>? = null
         var mode = Mode.NONE
@@ -84,6 +92,7 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
                     row?.let { it.method = name.replace(METHOD, "").trim(' ', ':', '-', '(', ')').ifEmpty { null }; it.inMethod = true }
                     continue
                 }
+                if (gaps != null) look(line, cells, columns, value, page.width, specimen, gaps)
                 if (value == null) {
                     val title = name.ifEmpty { line.text }
                     val heading = specimenOf(title)
@@ -113,7 +122,7 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
                 val refOk = cells[Col.REF]?.let { RefRange.parse(it)?.hasBounds } == true
                 val accept = when (mode) {
                     Mode.REMARK -> m != null && m.score >= 0.9 && value.number != null && (unitOk || refOk)
-                    else -> m != null || printed.count(Char::isLetter) >= 2 && printed.split(' ').size <= 9 && value.number != null && unitOk && !printed.contains(" : ")
+                    else -> m != null || printed.count(Char::isLetter) >= 2 && printed.split(' ').size <= 9 && (value.number != null && unitOk || value.number == null && cells[Col.REF]?.let { like(value.text, it) } == true) && !printed.contains(" : ")
                 }
                 if (!accept) { if (mode == Mode.TABLE) close(); pending = null; continue }
                 close(); mode = Mode.TABLE
@@ -125,12 +134,24 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
         return dedupe(out)
     }
 
+    private fun look(line: Line, cells: Map<Col, String>, heads: List<Head>, value: Value?, width: Float, specimen: Specimen, out: MutableList<Gap>) {
+        val m = find(cells[Col.NAME].orEmpty().trim().ifEmpty { return }, specimen)?.first?.takeIf { it.score >= 0.9 } ?: return
+        fun cell(c: Col): Box? { val i = heads.indexOfFirst { it.col == c }; if (i < 0) return null; val pad = width * 0.012f; return Box(heads[i].x0 - pad, line.y0 - line.h * 0.35f, (heads.getOrNull(i + 1)?.x0 ?: (width * 0.985f)) - pad, line.y1 + line.h * 0.35f).takeIf { it.x1 - it.x0 > width * 0.03f } }
+        if (value == null) { if (m.score >= 0.97 && cells[Col.RESULT] == null) cell(Col.RESULT)?.let { out += Gap(Gap.Kind.VALUE, it, null, m.analyte) }; return }
+        val at = cell(Col.RESULT); val seen = line.words.filter { w -> at != null && w.cx in at.x0..at.x1 }.takeIf { it.isNotEmpty() }?.let { l -> Box(l.first().x0, l.minOf { it.y0 }, l.last().x1, l.maxOf { it.y1 }) }
+        if (m.analyte.units.isNotEmpty() && (Units.canonical(cells[Col.UNIT]) ?: Units.canonical(value.unit)) !in m.analyte.units) cell(Col.UNIT)?.let { out += Gap(Gap.Kind.UNIT, it, seen, m.analyte) }
+        if (m.analyte.numeric && RefRange.parse(cells[Col.REF].orEmpty())?.hasBounds != true && cells[Col.REF].orEmpty().count(Char::isLetter) < 6) cell(Col.REF)?.let { out += Gap(Gap.Kind.RANGE, it, seen, m.analyte) }
+    }
+
     /** Summary pages mix samples: a name that only exists for the other specimen still counts when it is exact. */
     private fun find(name: String, s: Specimen): Pair<AnalyteMatch, Specimen>? {
         registry.match(name, s)?.let { return it to s }
         val other = if (s == Specimen.BLOOD) Specimen.URINE else Specimen.BLOOD
         return registry.match(name, other)?.takeIf { it.score >= 0.97 && it.analyte.numeric && AnalyteRegistry.normalise(name).length > 5 }?.let { it to other }
     }
+
+    /** "Not detected" next to a reference of "Not Detected": a finding, even when the test has no entry in the registry. */
+    private fun like(value: String, ref: String) = ref.trim().split(' ').size <= 3 && QUAL.containsMatchIn(ref.trim().lowercase()) && QUAL.containsMatchIn(value.lowercase())
 
     private fun wrapName(r: Row, more: String) {
         val joined = "${r.name} $more"
@@ -150,10 +171,15 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
         if (unitText == null && refText != null) Regex("[\\d.]\\s*([%a-zA-Zµμ/][^\\d\\s]*(?:/\\S+)?)$").find(refText)?.groupValues?.get(1)?.let { if (Units.canonical(it) != null) unitText = it }
         // OCR sometimes glues unit and range into one cell.
         if (refText == null && unitText != null) Regex("^(.*?[a-zA-Z%³/][^\\s]*)\\s+([<>≤≥]?\\s*\\d.*)$").find(unitText!!)?.let { g -> if (Units.canonical(g.groupValues[1]) != null) { unitText = g.groupValues[1]; refText = g.groupValues[2] } }
+        var guessed = false
+        // Only print that was recognised from a picture is ever repaired. Text taken from the file itself is exact.
+        if (r.conf < 1f && m != null && unitText != null && Units.canonical(unitText) !in m.analyte.units) UnitRepair.repair(unitText, m.analyte)?.let { unitText = it; guessed = true }
+        if (r.conf < 1f) refText = refText?.let(::mend)
         val range = RefRange.parse(refText, sex)
         var c = (m?.score ?: 0.55) * (0.6 + 0.4 * r.conf)
         val known = Units.canonical(unitText)
         if (m == null || m.score < 0.9) warnings += LabWarning.NAME_UNSURE
+        if (guessed) { warnings += LabWarning.UNIT_FIXED; c *= 0.92 }
         if (unitText != null && known == null) { warnings += LabWarning.UNIT_UNKNOWN; c *= 0.9 }
         if (m != null && m.analyte.numeric && m.analyte.units.isNotEmpty()) {
             if (known == null && m.analyte.unit.isNotEmpty()) { warnings += LabWarning.UNIT_UNKNOWN; c *= 0.85 }
@@ -169,6 +195,9 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
         }
         return LabFinding(clean(r.name), m?.analyte, r.specimen, v.text, n, v.comparator, unitText?.trim(), range, v.flag, r.method, r.section, r.date, r.page, r.box, r.source.toString(), c.coerceIn(0.0, 1.0), warnings)
     }
+
+    /** "0.02-0. 1" and "0.8- | 2.0" are ranges with a torn number or a table line in them. */
+    private fun mend(s: String) = s.replace(Regex("[|¦]"), " ").replace(Regex("(?<=\\d)\\.\\s+(?=\\d)"), ".").replace(Regex("(?<=\\d)\\s+\\.(?=\\d)"), ".").replace(Regex("(?<=\\d)[lI](?=$|\\s)"), "1").replace(Regex("\\s+"), " ").trim().let { m -> if (RefRange.parse(m)?.hasBounds == true) m else s }
 
     private fun clean(s: String) = s.replace(Regex("\\s+"), " ").trim(' ', '.', ',', ':', '-')
 
@@ -247,7 +276,7 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
     internal fun readValue(raw: String): Value? {
         var t = raw.trim().replace(Regex("[■▮█|]"), " ").replace(Regex("\\s+"), " ").trim()
         var flag: String? = null
-        FLAG_BEFORE.find(t)?.let { flag = it.groupValues[1]; t = t.substring(it.range.last + 1).trim() }
+        FLAG_BEFORE.find(t)?.let { flag = it.groupValues[1].ifEmpty { it.groupValues[2] }; t = t.substring(it.range.last + 1).trim() }
         FLAG_AFTER.find(t)?.let { flag = it.groupValues[1]; t = t.substring(0, it.range.first).trim() }
         t = t.trim('*', ' ')
         if (t.isEmpty()) return null
@@ -279,7 +308,7 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
         Regex("^(\\d+)\\s*\\.\\s*(\\d+)(.*)$").find(t)?.let { m -> fixed = true; number("${m.groupValues[1]}.${m.groupValues[2]}${m.groupValues[3]}")?.let { return it } }
         val q = t.lowercase()
         if (QUAL.containsMatchIn(q) && t.split(' ').size <= 5) {
-            val unit = Regex("\\s(/\\s?[hl]\\s?pf)$", RegexOption.IGNORE_CASE).find(t)
+            val unit = Regex("\\s([/I|l]\\s?[hl]?\\s?pf)$", RegexOption.IGNORE_CASE).find(t)
             return Value((unit?.let { t.substring(0, it.range.first) } ?: t).trim(), null, null, unit?.groupValues?.get(1), flag, false)
         }
         return null
@@ -304,12 +333,18 @@ class LabParser(private val registry: AnalyteRegistry = AnalyteRegistry.default)
             m.score * 0.8 * (0.6 + 0.4 * w.minOf { it.conf }), buildSet { add(LabWarning.NO_HEADER); if (ref == null) add(LabWarning.NO_RANGE) })
     }
 
+    /** A value as printed, taken apart. */
+    data class Read(val text: String, val number: Double?, val comparator: String?, val unit: String?, val flag: String?)
+
     companion object {
+        fun read(raw: String): Read? = plain.readValue(raw)?.let { Read(it.text, it.number, it.comparator, it.unit, it.flag) }
+
+        private val plain by lazy { LabParser() }
         private val STOP = Regex("^\\W*(remarks?|comments?|interpretations?|notes?|clinical (significance|use|utility)|please note|end of report|disclaimer|checked by|verified by|reference ?:|adapted from|criteria)\\b")
         private val METHOD = Regex("^\\W*method(ology)?\\b\\s*[:\\-]?")
         private val SECTION = Regex("^\\W*(ha?ematology|biochemistry|clinical pathology|immunology|serology|urine)", RegexOption.IGNORE_CASE)
         private val NUMBER = Regex("^(<=|>=|<|>|≤|≥)?\\s*(\\d[\\d,]*(?:\\.\\d+)?)(?![\\d.])\\s*(.*)$")
-        private val FLAG_BEFORE = Regex("^\\(?(HH|LL|H|L|High|Low|\\*+|▲|▼|↑|↓)\\)?(?=\\s+[<>≤≥]?\\d)\\s*", RegexOption.IGNORE_CASE)
+        private val FLAG_BEFORE = Regex("^\\(?(HH|LL|H|L|High|Low|\\*+|▲|▼|↑|↓)\\)?(?=\\s+[<>≤≥]?\\d)\\s*|^(HH|LL|H|L)(?=\\d+(?:\\.\\d+)?$)", RegexOption.IGNORE_CASE)
         private val FLAG_AFTER = Regex("(?<=\\d)\\s+\\(?(HH|LL|H|L|High|Low|\\*+|▲|▼|↑|↓)\\)?$", RegexOption.IGNORE_CASE)
         private val QUAL = Regex("^(negative|positive|nil|absent|present|traces?|normal|clear|slightly|turbid|hazy|cloudy|pale|yellow|straw|colou?rless|amber|reddish|non.?reactive|reactive|not detected|detected|occasional|few|many|plenty|none|not seen|seen|\\+{1,4}|[1-4]\\+|acidic|alkaline|neutral|light|dark)")
         private val URINE = Regex("\\b(urine|clinical pathology)\\b", RegexOption.IGNORE_CASE)

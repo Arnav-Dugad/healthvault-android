@@ -1,5 +1,11 @@
 package io.github.arnavdugad.healthvault.ui.labs
 
+import io.github.arnavdugad.healthvault.ui.assistant.Invite
+import io.github.arnavdugad.healthvault.ui.assistant.WorkLine
+import io.github.arnavdugad.healthvault.ui.assistant.MindPanel
+import kotlinx.coroutines.Job
+import io.github.arnavdugad.healthvault.data.Settings
+import io.github.arnavdugad.healthvault.ai.*
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.AnimatedVisibility
@@ -38,14 +44,18 @@ import javax.inject.Inject
 data class ResultsState(val document: Document?, val who: Profile?, val results: List<LabResult>, val earlier: Map<String, LabResult>)
 
 @HiltViewModel
-class ResultsVm @Inject constructor(private val documents: Documents, private val labs: Labs, people: People, private val exporter: Exporter, private val share: Share, messages: Messages) : Vm(messages) {
+class ResultsVm @Inject constructor(private val documents: Documents, private val labs: Labs, private val mind: Mind, settings: Settings, people: People, private val exporter: Exporter, private val share: Share, messages: Messages) : Vm(messages) {
     private val id = MutableStateFlow<String?>(null); val busy = MutableStateFlow(false)
     val state = id.filterNotNull().flatMapLatest { i -> combine(documents.watch(i), labs.ofDocument(i), people.now, labs.confirmed) { d, l, a, all ->
         // The latest earlier value of each test, to show next to the new one.
         val old = if (d == null) emptyMap() else all.filter { it.profileId == d.profileId && it.documentId != d.id && it.day < d.day }.groupBy { it.seriesKey }.mapValues { it.value.maxBy { r -> r.day } }
         ResultsState(d?.takeIf { a[it.profileId] != null }, a[d?.profileId], l, old) } }.keep()
+    val work = mind.work; val on = mind.on.keep(); val prefs = settings.state; val live = MutableStateFlow<Reply?>(null); private var writing: Job? = null; private var tried = ""
     fun load(i: String) { id.value = i }
-    fun again() = act { val d = documents.get(id.value!!) ?: return@act; busy.value = true; try { val n = labs.extract(d); if (n == 0) messages.say { it.getString(R.string.no_more_results_were_found) } } finally { busy.value = false } }
+    fun key(l: List<LabResult>) = mind.key(l)
+    /** Has the model explain the confirmed results. By itself it tries only once for the same results. */
+    fun explain(d: Document, key: String, asked: Boolean) { if (!asked && tried == key) return; tried = key; writing?.cancel(); writing = act { try { mind.explain(d).collect { live.value = it } } finally { if (live.value?.phase != Phase.DONE) live.value = null } } }
+    fun again() = act { val d = documents.get(id.value!!) ?: return@act; busy.value = true; try { val n = labs.reread(d.id); mind.resume(d.id); if (n == 0) messages.say { it.getString(R.string.no_more_results_were_found) } } finally { busy.value = false } }
     fun confirm(l: LabResult) = act { labs.confirm(l) }
     fun confirmAll(l: List<LabResult>, then: () -> Unit) = act { labs.confirmAll(l); then() }
     fun save(l: LabResult, learn: Boolean) = act { labs.save(l, learn) }
@@ -62,12 +72,14 @@ class ResultsVm @Inject constructor(private val documents: Documents, private va
 /** Every value next to its line on the report. Only confirmed ones enter charts, comparisons and summaries. */
 @Composable
 fun ResultsScreen(r: Results, vm: ResultsVm = hiltViewModel()) {
-    LaunchedEffect(r.id) { vm.load(r.id) }; val nav = LocalNav.current; val s = vm.state.collectAsStateWithLifecycle().value; val busy by vm.busy.collectAsStateWithLifecycle(); var edit by remember { mutableStateOf<LabResult?>(null) }; var all by remember { mutableStateOf(false) }
+    LaunchedEffect(r.id) { vm.load(r.id) }; val work by vm.work.collectAsStateWithLifecycle(); val nav = LocalNav.current; val s = vm.state.collectAsStateWithLifecycle().value; val busy by vm.busy.collectAsStateWithLifecycle(); var edit by remember { mutableStateOf<LabResult?>(null) }; var all by remember { mutableStateOf(false) }
     val open = s?.results.orEmpty().filter { it.status == Verification.PENDING }; val doubt = open.filter { it.warningSet.any { w -> w != LabWarning.NO_RANGE } }; val sure = open - doubt.toSet(); val done = s?.results.orEmpty() - open.toSet()
     fun finish() { nav.swap(Report(r.id)) }
     Screen(stringResource(R.string.check_the_results), nav::back, sub = if (open.isEmpty()) null else stringResource(R.string.compare_each_value_with_the_line_from_the_re), spacing = 10.dp, actions = { RoundButton(R.drawable.ic_plus, stringResource(R.string.add_a_result_by_hand)) { s?.document?.let { d -> edit = LabResult(profileId = d.profileId!!, documentId = d.id, printedName = "", valueText = "", day = d.day, lab = d.hospital, status = Verification.MANUAL) } } },
         bottom = if (s?.document == null) null else ({ if (open.isEmpty()) PrimaryButton(stringResource(R.string.see_the_report), Modifier.fillMaxWidth(), enabled = done.isNotEmpty()) { finish() } else PrimaryButton(pluralStringResource(R.plurals.confirm_results, open.size, open.size), Modifier.fillMaxWidth(), R.drawable.ic_check) { if (doubt.isNotEmpty()) all = true else vm.confirmAll(open) { finish() } } })) {
         if (s == null) { items(4) { Skeleton(height = 150.dp) }; return@Screen }
+        val job = work[r.id]; if (job != null) item("ai") { Panel(Modifier.fillMaxWidth().animateItem(), padding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) { WorkLine(job); Text(stringResource(R.string.it_compares_every_line_with_what_was_read_be), Modifier.padding(top = 8.dp), cs.onSurfaceVariant, style = ty.bodySmall) } }
+        if (s.results.isEmpty() && job != null) return@Screen
         if (s.results.isEmpty()) { item { Empty(R.drawable.ic_flask, stringResource(R.string.no_results_were_found), stringResource(R.string.tables_are_read_best_from_clear_straight_pag), action = if (busy) null else stringResource(R.string.read_again)) { vm.again() } }; return@Screen }
         if (doubt.isNotEmpty()) { item("d") { SectionTitle(pluralStringResource(R.plurals.need_a_closer_look, doubt.size, doubt.size)) }; items(doubt.size, { doubt[it].id }) { i -> Card(doubt[i], s.earlier[doubt[i].seriesKey], vm, Modifier.animateItem()) { edit = doubt[i] } } }
         if (sure.isNotEmpty()) { item("s") { SectionTitle(if (doubt.isEmpty()) pluralStringResource(R.plurals.results, sure.size, sure.size) else stringResource(R.string.read_clearly)) }; items(sure.size, { sure[it].id }) { i -> Card(sure[i], s.earlier[sure[i].seriesKey], vm, Modifier.animateItem()) { edit = sure[i] } } }
@@ -108,11 +120,15 @@ fun ResultsScreen(r: Results, vm: ResultsVm = hiltViewModel()) {
 /** A finished report: what is outside its range first, then every group of tests. */
 @Composable
 fun ReportScreen(r: Report, vm: ResultsVm = hiltViewModel()) {
-    LaunchedEffect(r.id) { vm.load(r.id) }; val nav = LocalNav.current; val c = LocalContext.current; val s = vm.state.collectAsStateWithLifecycle().value; val d = s?.document; var share by remember { mutableStateOf(false) }; val list = s?.results.orEmpty().filter { it.status != Verification.PENDING }; val wait = s?.results.orEmpty().size - list.size
+    LaunchedEffect(r.id) { vm.load(r.id) }; val on by vm.on.collectAsStateWithLifecycle(); val live by vm.live.collectAsStateWithLifecycle(); val prefs by vm.prefs.collectAsStateWithLifecycle(); val nav = LocalNav.current; val c = LocalContext.current; val s = vm.state.collectAsStateWithLifecycle().value; val d = s?.document; var share by remember { mutableStateOf(false) }; val list = s?.results.orEmpty().filter { it.status != Verification.PENDING }; val wait = s?.results.orEmpty().size - list.size
     Screen(d?.name() ?: stringResource(R.string.lab_report), nav::back, sub = d?.let { listOfNotNull(s.who?.name, Format.date(it.day), it.hospital.ifBlank { null }).joinToString(" · ") }, actions = { if (d != null) { RoundButton(R.drawable.ic_file, stringResource(R.string.open_the_document)) { nav.go(Viewer(d.id)) }; RoundButton(R.drawable.ic_csv, stringResource(R.string.export_as_a_table)) { share = true } } }) {
         if (s == null) { items(4) { Skeleton(height = 100.dp) }; return@Screen }
         val out = list.filter { it.rangeStatus in setOf(RangeStatus.ABOVE, RangeStatus.BELOW, RangeStatus.DIFFERS) }
         item("sum") { Panel(Modifier.fillMaxWidth()) { Text(if (list.isEmpty()) stringResource(R.string.no_confirmed_results_yet) else if (out.isEmpty()) stringResource(R.string.nothing_outside_the_labs_ranges) else pluralStringResource(R.plurals.results_outside_the_labs_ranges, out.size, out.size), style = ty.headlineSmall); Tally(list, Modifier.padding(top = 14.dp)); Text(stringResource(R.string.ranges_are_the_ones_this_laboratory_printed), Modifier.padding(top = 12.dp), cs.onSurfaceVariant, style = ty.bodySmall) } }
+        if (list.isNotEmpty()) { val key = vm.key(list); val old = d?.insight?.takeIf { it.from.isNotEmpty() }; val stale = old?.from != key
+            if (on == true || old != null) item("ai") { LaunchedEffect(key, on, wait) { if (on == true && stale && wait == 0 && d != null) vm.explain(d, key, false) }
+                MindPanel(stringResource(R.string.in_plain_words), old?.summary.orEmpty(), live, old?.model.orEmpty(), nav, Modifier.animateItem(), stale, if (on == true && d != null) ({ vm.explain(d, key, true) }) else null) }
+            else if (prefs?.aiOffer == true) item("ai") { Invite(stringResource(R.string.have_this_report_explained), stringResource(R.string.an_ai_on_this_phone_can_put_these_results_in), nav) } }
         if (wait > 0) item("wait") { Group { Item(pluralStringResource(R.plurals.results_to_check, wait, wait), sub = stringResource(R.string.they_are_not_in_the_charts_yet), icon = R.drawable.ic_flask, onClick = { nav.go(Results(r.id)) }) } }
         @Composable fun row(l: LabResult) { val b = s.earlier[l.seriesKey]; ResultRow(l, before = b?.value?.takeIf { Units.same(b.unit, l.unit) }, sub = b?.let { change(l, it) }, onClick = { nav.go(Test(l.profileId, l.seriesKey)) }) }
         if (out.isNotEmpty()) { item("o") { SectionTitle(stringResource(R.string.outside_the_range)) }; item("ol") { Group { out.forEachIndexed { i, l -> if (i > 0) Hairline(); row(l) } } } }

@@ -19,7 +19,7 @@ class Indexer @Inject constructor(private val dao: SearchDao, private val dump: 
 
     private fun row(p: Profile) = SearchRow(RecordType.PROFILE, p.id, p.id, null, p.name, text(p.bloodGroup, p.abha, p.notes))
     private fun row(f: Fact) = SearchRow(RecordType.NOTE, f.id, f.profileId, f.day, f.title, text(f.detail), f.kind.name)
-    private fun row(d: Document, pages: List<Page>) = if (d.profileId == null) null else SearchRow(RecordType.DOCUMENT, d.id, d.profileId, d.day, d.title, text(d.hospital, d.doctorName, d.notes) + "\n" + pages.sortedBy { it.number }.joinToString("\n") { it.text }, d.category.name)
+    private fun row(d: Document, pages: List<Page>) = if (d.profileId == null) null else SearchRow(RecordType.DOCUMENT, d.id, d.profileId, d.day, d.title, text(d.hospital, d.doctorName, d.notes, d.insight?.summary, d.insight?.findings?.joinToString(" · ") { it.text }) + "\n" + pages.sortedBy { it.number }.joinToString("\n") { it.text }, d.category.name)
     private fun row(l: LabResult) = AnalyteRegistry.default[l.code].let { a -> SearchRow(RecordType.LAB, l.id, l.profileId, l.day, a?.name ?: l.printedName, text(l.printedName, "${l.valueText} ${l.unit.orEmpty()}".trim(), l.lab, a?.aliases?.take(4)?.joinToString(" ")), text(l.code ?: "?", l.documentId)) }
     private fun row(m: Medication) = SearchRow(RecordType.MEDICATION, m.id, m.profileId, m.plan.startDay, text(m.name, m.strength), text(m.reason, m.instructions, m.doctorName))
     private fun row(d: Doctor) = SearchRow(RecordType.DOCTOR, d.id, null, null, d.name, text(d.specialty, d.hospital, d.phone, d.address, d.notes))

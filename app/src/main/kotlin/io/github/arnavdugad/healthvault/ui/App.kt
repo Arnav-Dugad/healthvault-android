@@ -69,6 +69,7 @@ import io.github.arnavdugad.healthvault.data.repo.Imported
 import io.github.arnavdugad.healthvault.data.repo.People
 import io.github.arnavdugad.healthvault.security.AppLock
 import io.github.arnavdugad.healthvault.ui.assistant.AskScreen
+import io.github.arnavdugad.healthvault.ui.assistant.SetupScreen
 import io.github.arnavdugad.healthvault.ui.backup.BackupScreen
 import io.github.arnavdugad.healthvault.ui.components.*
 import io.github.arnavdugad.healthvault.ui.emergency.EmergencyScreen
@@ -134,7 +135,7 @@ private fun Main(vm: AppVm) {
     val wide = windowSize.width >= 720.dp
     LaunchedEffect(Unit) { vm.messages.flow.collect { m -> if (snack.showSnackbar(m.text(context), m.action?.invoke(context), duration = if (m.undo != null) SnackbarDuration.Long else SnackbarDuration.Short) == SnackbarResult.ActionPerformed) m.undo?.invoke() } }
     val route by vm.inbound.route.collectAsStateWithLifecycle(); val files by vm.inbound.files.collectAsStateWithLifecycle()
-    LaunchedEffect(route) { val r = route ?: return@LaunchedEffect; vm.inbound.route.value = null; when (r) { "home" -> nav.home(); "medicines" -> nav.go(Medicines); "appointments" -> nav.go(Visits); "update" -> nav.go(Update); "scan" -> nav.go(Scan); "search" -> nav.go(SearchAll); "emergency" -> nav.go(Emergency()) } }
+    LaunchedEffect(route) { val r = route ?: return@LaunchedEffect; vm.inbound.route.value = null; when (r) { "home" -> nav.home(); "medicines" -> nav.go(Medicines); "appointments" -> nav.go(Visits); "update" -> nav.go(Update); "ai" -> nav.go(AiSetup); "ask" -> nav.go(AskAi()); "scan" -> nav.go(Scan); "search" -> nav.go(SearchAll); "emergency" -> nav.go(Emergency()) } }
     LaunchedEffect(files) { if (files.isNotEmpty()) vm.importAll(files, { nav.go(Filing(it, true)) }, { nav.tab(Records) }) }
     CompositionLocalProvider(LocalNav provides nav) {
         Row(Modifier.fillMaxSize()) {
@@ -184,7 +185,7 @@ private inline fun <reified T : Any> NavGraphBuilder.page(crossinline content: @
         page<Test> { TestScreen(it) }; page<Measures> { MeasuresScreen(it) }; page<Compare> { CompareScreen(it) }; page<Timeline> { TimelineScreen(it) }
         page<Medicines> { MedicinesScreen() }; page<MedicineEdit> { MedicineEditScreen(it) }; page<MedicineView> { MedicineScreen(it) }
         page<Visits> { VisitsScreen() }; page<VisitEdit> { VisitEditScreen(it) }; page<VisitView> { VisitScreen(it) }; page<Doctors> { DoctorsScreen() }; page<Vaccines> { VaccinesScreen() }
-        page<Expenses> { ExpensesScreen() }; page<Insurance> { InsuranceScreen() }; page<PolicyView> { PolicyScreen(it) }; page<Emergency> { EmergencyScreen(it) }; page<SearchAll> { SearchScreen() }; page<Ask> { AskScreen() }
+        page<Expenses> { ExpensesScreen() }; page<Receipt> { ExpensesScreen(it.document) }; page<Insurance> { InsuranceScreen() }; page<PolicyView> { PolicyScreen(it) }; page<Emergency> { EmergencyScreen(it) }; page<SearchAll> { SearchScreen() }; page<AskAi> { AskScreen(it) }; page<AiSetup> { SetupScreen() }
         page<Summary> { SummaryScreen(it) }; page<BackupRestore> { BackupScreen() }; page<SecuritySettings> { SecurityScreen() }; page<AppSettings> { SettingsScreen() }; page<Help> { HelpScreen() }; page<Licences> { LicencesScreen() }; page<Update> { UpdateScreen() }
         page<PersonEdit> { PersonEditScreen(it) }; page<PersonView> { PersonScreen(it) }
     }

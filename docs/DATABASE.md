@@ -13,7 +13,7 @@ Room over SQLCipher, in write-ahead logging mode. The whole file is encrypted, i
 
 A family member.
 
-`id`, `name`, `relation`, `photo?`, `birthDay?`, `sex?`, `heightCm?`, `bloodGroup?`, `abha?`, `primaryDoctorId?`, `notes`, `hue`, `pin?`, `consent`, `consentAt?`, `position`, `createdAt`, `updatedAt`
+`id`, `name`, `relation`, `photo?`, `birthDay?`, `sex?`, `heightCm?`, `bloodGroup?`, `abha?`, `primaryDoctorId?`, `notes`, `hue`, `pin?`, `consent`, `consentAt?`, `position`, `createdAt`, `updatedAt`, `brief?` (overview written by the model, with a key that tells when it is out of date)
 
 ## fact
 
@@ -31,13 +31,13 @@ Emergency contacts. Deleted together with its parent: `profileId` → `profile`.
 
 A report, prescription, bill or other paper. Deleted together with its parent: `profileId` → `profile`.
 
-`id`, `profileId?`, `category`, `title`, `hospital`, `doctorName`, `doctorId?`, `day`, `source`, `mime`, `file?`, `thumb?`, `pages`, `bytes`, `sha256`, `imageHash?`, `ocr`, `notes`, `starred`, `createdAt`, `updatedAt`
+`id`, `profileId?`, `category`, `title`, `hospital`, `doctorName`, `doctorId?`, `day`, `source`, `mime`, `file?`, `thumb?`, `pages`, `bytes`, `sha256`, `imageHash?`, `ocr`, `notes`, `starred`, `createdAt`, `updatedAt`, `insight?` (what the model understood)
 
 ## page
 
 One page: pictures, recognised text and word positions. Deleted together with its parent: `documentId` → `document`.
 
-`id`, `documentId`, `number`, `original?`, `image?`, `text`, `layout?`, `edited`
+`id`, `documentId`, `number`, `original?`, `image?`, `text`, `layout?`, `edited`, `seen?` (the model's own reading of the results)
 
 ## lab
 
@@ -127,5 +127,10 @@ Full-text index (FTS4) over all of the above.
 
 1. Raise the version in `HealthDb` and add a `Migration` to `HealthDb.MIGRATIONS`. There is no destructive fallback, on purpose: without a migration the app fails to open instead of deleting records.
 2. Build, and commit the new file in `app/schemas`.
-3. Add a test with `MigrationTestHelper`. Version 1 is the first, so no migration exists or has been tested yet.
+3. Extend the migration test in `MindTest`.
 4. Check that backups from the older version still restore.
+
+| Version | Since | Change |
+|---|---|---|
+| 1 | 1.0.0 | First |
+| 2 | 1.1.0 | Columns `profile.brief`, `document.insight`, `page.seen` |

@@ -21,8 +21,10 @@ HealthVault then looks for new versions itself, once a day. It installs only fil
 - **Turns lab reports into charts.** Each value is shown beside its line on the report, and only values you confirm are used. The shaded band is the range *that laboratory* printed.
 - **Compares two reports** and shows what moved into or out of the range.
 - **Keeps the rest in order:** medicines with reminders, appointments, vaccinations, doctors, expenses, insurance and claims, and a timeline.
-- **Answers questions** such as "What was the last HbA1c?" from your own records, naming the page.
-- **Makes PDFs:** a summary for a visit, and an emergency card with only what you select.
+- **Has Arnav AI, which runs on the phone,** if you want it. It reads documents, checks the results a second time, explains reports in plain words and answers questions such as "How has the HbA1c changed?". Every number is checked against your records and shows its source.
+- **Makes PDFs:** the records for a visit, and an emergency card with only what you select.
+
+![Arnav AI: an answer with its source, a report in plain words, an overview of a person, and a prescription](docs/images/ai.png)
 
 ![Records, family and timeline in the dark theme](docs/images/dark.png)
 
@@ -31,13 +33,14 @@ HealthVault then looks for new versions itself, once a day. It installs only fil
 - **It is not a medical device.** It keeps and shows records. It does not diagnose or suggest treatment.
 - **Make backups.** Records exist only on your phone. If it is lost, a backup file is the only way back, and nobody can reset that file's password.
 - **Check what was read.** Text recognition makes mistakes, above all on poor photos and handwriting.
+- **Arnav AI can be wrong.** Its numbers are checked, its wording is not medical advice. It needs a download of 2.5 or 3.5 GB and a phone with at least 6 GB of memory (12 GB for the larger model). Without it, the app gives no answers and writes no summaries.
 - **Reminders can be late.** Some phones hold back alarms to save power. Do not depend on them for critical medicines.
 
 More in [known limitations](docs/LIMITATIONS.md).
 
 ## Privacy
 
-The app goes online for two things: looking for updates on GitHub, and downloading an optional language model if you ask for it. Neither sends anything from your records. Details are in [security and privacy](docs/SECURITY.md) and the [threat model](docs/THREAT_MODEL.md).
+The app goes online for two things: looking for updates on GitHub, and downloading Arnav AI if you ask for it. Neither sends anything from your records. Details are in [security and privacy](docs/SECURITY.md) and the [threat model](docs/THREAT_MODEL.md).
 
 ## Build it
 

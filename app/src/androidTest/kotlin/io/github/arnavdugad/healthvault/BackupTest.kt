@@ -4,6 +4,8 @@ import android.net.Uri
 import io.github.arnavdugad.healthvault.core.search.Relation
 import io.github.arnavdugad.healthvault.data.backup.RestoreMode
 import io.github.arnavdugad.healthvault.data.db.*
+import io.github.arnavdugad.healthvault.core.ai.Insight
+import io.github.arnavdugad.healthvault.core.ai.Point
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -14,14 +16,14 @@ import java.io.File
 class BackupTest {
     private val pw = "four quiet sample words".toCharArray(); private val file get() = File(app.cacheDir, "test.hvault"); private val uri get() = Uri.fromFile(file)
     @Before fun start() { fresh(); file.delete() }
-    private suspend fun filled(): Pair<Profile, Profile> { val a = person(); val b = person("Dev Example", "dev", Relation.FATHER, 1); val id = parts.documents.import(pdf()).id; read(id); parts.documents.save(parts.documents.get(id)!!.copy(profileId = a.id, title = "Sample report")); parts.finance.save(Expense(profileId = b.id, kind = ExpenseKind.PHARMACY, amount = 12_345, day = 20_000)); return a to b }
+    private suspend fun filled(): Pair<Profile, Profile> { val a = person(); val b = person("Dev Example", "dev", Relation.FATHER, 1); val id = parts.documents.import(pdf()).id; read(id); parts.documents.save(parts.documents.get(id)!!.copy(profileId = a.id, title = "Sample report", insight = Insight(title = "Sample report", summary = "Three tests.", next = listOf(Point("Come back in May", false))))); parts.people.save(a.copy(brief = Brief("All quiet.", "k1", 5))); parts.db.documents().seen(parts.documents.pageList(id).single().id, "Haemoglobin|11.4"); parts.finance.save(Expense(profileId = b.id, kind = ExpenseKind.PHARMACY, amount = 12_345, day = 20_000)); return a to b }
 
     @Test fun everythingComesBack() = runBlocking {
         filled(); val before = parts.backup.snapshot(); parts.backup.export(uri, pw, null) { }; assertFalse(String(file.readBytes(), Charsets.ISO_8859_1).contains("Example"))
         fresh(); assertEquals(0, parts.backup.snapshot().profiles.size); val look = parts.backup.check(uri, pw); assertEquals(2, look.manifest.people.size); assertEquals(1, look.manifest.documents)
         parts.backup.restore(uri, pw, RestoreMode.REPLACE) { }; val after = parts.backup.snapshot()
         assertEquals(before.profiles.map { it.name }.toSet(), after.profiles.map { it.name }.toSet()); assertEquals(before.expenses.map { it.amount }, after.expenses.map { it.amount }); assertEquals(before.pages.map { it.text }, after.pages.map { it.text })
-        val d = after.documents.single(); assertEquals(d.bytes, parts.vault.open(d.file!!).use { it.readBytes().size }.toLong()); assertTrue(parts.search.run("sample report").hits.isNotEmpty())
+        val d = after.documents.single(); assertEquals("Come back in May", d.insight?.next?.single()?.text); assertEquals("All quiet.", after.profiles.first { it.id == "kavita" }.brief?.text); assertEquals("Haemoglobin|11.4", after.pages.single().seen); assertEquals(d.bytes, parts.vault.open(d.file!!).use { it.readBytes().size }.toLong()); assertTrue(parts.search.run("sample report").hits.isNotEmpty())
     }
     @Test fun wrongPasswordAndDamageChangeNothing() = runBlocking {
         filled(); parts.backup.export(uri, pw, null) { }; val before = parts.backup.snapshot()

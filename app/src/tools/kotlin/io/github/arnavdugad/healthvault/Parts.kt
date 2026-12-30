@@ -5,7 +5,9 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import io.github.arnavdugad.healthvault.ai.Assistant
+import io.github.arnavdugad.healthvault.ai.Librarian
+import io.github.arnavdugad.healthvault.ai.LocalAi
+import io.github.arnavdugad.healthvault.ai.Mind
 import io.github.arnavdugad.healthvault.data.Settings
 import io.github.arnavdugad.healthvault.data.backup.Backup
 import io.github.arnavdugad.healthvault.data.db.HealthDb
@@ -21,6 +23,6 @@ import io.github.arnavdugad.healthvault.security.Keys
 @EntryPoint @InstallIn(SingletonComponent::class)
 interface Parts {
     val db: HealthDb; val people: People; val documents: Documents; val labs: Labs; val care: Care; val finance: Finance; val search: Search; val backup: Backup; val vault: FileVault; val keys: Keys; val lock: AppLock
-    val settings: Settings; val assistant: Assistant; val exporter: Exporter; val reminders: Reminders; val sample: SampleFamily; val personEraser: PersonEraser
+    val settings: Settings; val mind: Mind; val ai: LocalAi; val librarian: Librarian; val exporter: Exporter; val reminders: Reminders; val sample: SampleFamily; val personEraser: PersonEraser
     companion object { fun of(c: Context): Parts = EntryPointAccessors.fromApplication(c.applicationContext, Parts::class.java) }
 }

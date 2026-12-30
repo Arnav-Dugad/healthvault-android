@@ -6,6 +6,7 @@ import androidx.room.Fts4
 import androidx.room.FtsOptions
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import io.github.arnavdugad.healthvault.core.ai.Insight
 import io.github.arnavdugad.healthvault.core.doc.DocCategory
 import io.github.arnavdugad.healthvault.core.lab.Box
 import io.github.arnavdugad.healthvault.core.lab.Sex
@@ -21,6 +22,9 @@ private fun now() = System.currentTimeMillis()
 
 /** Days are epoch days (they have no time zone). Moments are epoch milliseconds. Money is whole minor units. */
 
+/** An overview the model has written about a person. [key] tells whether the records have changed since. */
+@Serializable data class Brief(val text: String, val key: String, val at: Long, val model: String = "")
+
 enum class Consent { SELF, GUARDIAN, GIVEN, NOT_RECORDED }
 
 @Serializable
@@ -29,7 +33,7 @@ data class Profile(
     @PrimaryKey val id: String = newId(), val name: String, val relation: Relation = Relation.OTHER, val photo: String? = null,
     val birthDay: Long? = null, val sex: Sex? = null, val heightCm: Double? = null, val bloodGroup: String? = null, val abha: String? = null,
     val primaryDoctorId: String? = null, val notes: String = "", val hue: Int = 0, val pin: String? = null, val consent: Consent = Consent.NOT_RECORDED,
-    val consentAt: Long? = null, val position: Int = 0, val createdAt: Long = now(), val updatedAt: Long = now(),
+    val consentAt: Long? = null, val position: Int = 0, val createdAt: Long = now(), val updatedAt: Long = now(), val brief: Brief? = null,
 ) {
     /** Records of a locked person stay out of every list, search and widget until their own PIN is entered. */
     val locked: Boolean get() = pin != null
@@ -59,12 +63,13 @@ data class Document(
     @PrimaryKey val id: String = newId(), val profileId: String? = null, val category: DocCategory = DocCategory.OTHER, val title: String = "", val hospital: String = "", val doctorName: String = "", val doctorId: String? = null,
     val day: Long, val source: DocSource, val mime: String, val file: String? = null, val thumb: String? = null, val pages: Int = 1, val bytes: Long = 0,
     val sha256: String, val imageHash: Long? = null, val ocr: OcrState = OcrState.PENDING, val notes: String = "", val starred: Boolean = false, val createdAt: Long = now(), val updatedAt: Long = now(),
+    /** What the model on this phone understood of it. */ val insight: Insight? = null,
 )
 
 /** One page: its text for search and the word positions that let a result point back to its place on the page. */
 @Serializable
 @Entity(tableName = "page", foreignKeys = [ForeignKey(Document::class, ["id"], ["documentId"], onDelete = ForeignKey.CASCADE)], indices = [Index("documentId", "number", unique = true)])
-data class Page(@PrimaryKey val id: String = newId(), val documentId: String, val number: Int, val original: String? = null, val image: String? = null, val text: String = "", val layout: String? = null, val edited: Boolean = false)
+data class Page(@PrimaryKey val id: String = newId(), val documentId: String, val number: Int, val original: String? = null, val image: String? = null, val text: String = "", val layout: String? = null, val edited: Boolean = false, /** The result lines the model read on this page, as it wrote them. */ val seen: String? = null)
 
 enum class Verification { PENDING, VERIFIED, MANUAL }
 

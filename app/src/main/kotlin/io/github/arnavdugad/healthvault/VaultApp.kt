@@ -12,6 +12,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Configuration
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
+import io.github.arnavdugad.healthvault.ai.Mind
 import io.github.arnavdugad.healthvault.data.Settings
 import io.github.arnavdugad.healthvault.data.repo.Documents
 import io.github.arnavdugad.healthvault.data.vault.FileVault
@@ -32,10 +33,11 @@ class VaultApp : Application(), Configuration.Provider {
     @Inject lateinit var settings: Lazy<Settings>
     @Inject lateinit var reminders: Lazy<Reminders>
     @Inject lateinit var documents: Lazy<Documents>
+    @Inject lateinit var mind: Lazy<Mind>
     @Inject lateinit var vault: Lazy<FileVault>
     @Inject lateinit var scope: Lazy<CoroutineScope>
 
-    override val workManagerConfiguration: Configuration get() = Configuration.Builder().setWorkerFactory(workers.get()).setMinimumLoggingLevel(android.util.Log.ERROR).build()
+    override val workManagerConfiguration: Configuration get() = Configuration.Builder().setJobSchedulerJobIdRange(100_000, 1_000_000).setWorkerFactory(workers.get()).setMinimumLoggingLevel(android.util.Log.ERROR).build()
 
     override fun onCreate() {
         super.onCreate()
@@ -49,7 +51,7 @@ class VaultApp : Application(), Configuration.Provider {
             // The rest can wait until the first screen has been drawn.
             delay(2500)
             DailyWorker.schedule(this@VaultApp); UpdateWorker.schedule(this@VaultApp, settings.get().now().autoUpdate)
-            documents.get().resume(); reminders.get().reschedule(); documents.get().sweep()
+            documents.get().resume(); documents.get().renew(); reminders.get().reschedule(); documents.get().sweep(); mind.get()
         }
     }
 

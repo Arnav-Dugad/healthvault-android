@@ -10,16 +10,20 @@ Read `DEVELOPMENT_PROGRESS.md` first, and update it when you finish something.
 - Add analytics, ads, paid services, accounts or crash reporting.
 - Show a value, range or chart point that the user has not confirmed. Never invent a range.
 - Write text that diagnoses, prescribes or recommends treatment.
+- Answer a question or write a summary with fixed rules. Only the model on the phone does that, by the owner's decision. Without a model, the app offers to set one up.
+- Show the model's text as final before `AnswerCheck` or `InsightReader` has been over it, or give the model an unconfirmed value.
 - Add Hindi, or any other language, to the interface. It is English only by the owner's decision. Reading Hindi print in documents may stay.
 - Add a destructive database fallback.
 
 ## Conventions
 
+- In the interface the AI is called "Arnav AI". The model behind it is named where the user chooses it and under licences.
 - `minSdk` is 34. Do not add code for older versions.
 - Logic without Android goes into `:core`, with a test.
 - Write texts as `tr("Text %s", x)`, `ctx.tr("…")`, `trn("%d day", "%d days", n)`, then run `python tools/strings.py`. It fills `strings.xml` and rewrites the calls.
 - Screens use the components in `ui/components` (`Screen`, `Group`, `Item`, `Panel`, `Note`, `Sheet`). A row with a value on the right uses `Beside`, so it survives large print.
 - Errors inside a sheet are shown in the sheet, because it covers the message line.
+- Sums, counts and trends are worked out in `Librarian` and handed to the model as text. It is not asked to calculate.
 - Colour never carries meaning alone. Touch targets are at least 48 dp and have a name.
 
 ## Before saying it is done

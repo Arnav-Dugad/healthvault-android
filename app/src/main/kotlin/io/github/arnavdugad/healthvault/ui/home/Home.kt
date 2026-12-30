@@ -1,5 +1,8 @@
 package io.github.arnavdugad.healthvault.ui.home
 
+import io.github.arnavdugad.healthvault.ui.assistant.Invite
+import io.github.arnavdugad.healthvault.ui.assistant.Orb
+import io.github.arnavdugad.healthvault.ai.*
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.animateContentSize
@@ -44,7 +47,10 @@ data class HomeState(
 )
 
 @HiltViewModel
-class HomeVm @Inject constructor(private val people: People, documents: Documents, labs: Labs, private val care: Care, finance: Finance, private val settings: Settings, private val reminders: Reminders, messages: Messages) : Vm(messages) {
+class HomeVm @Inject constructor(private val people: People, documents: Documents, labs: Labs, private val care: Care, finance: Finance, private val settings: Settings, private val reminders: Reminders, private val ai: LocalAi, mind: Mind, messages: Messages) : Vm(messages) {
+    val model = ai.state; val prefs = settings.state; val work = mind.work
+    fun fits() = ai.fit(Brain.QUICK) == Fit.OK
+    fun decline() = act { settings.update { it.copy(aiOffer = false) } }
     /** Turns over at midnight and keeps "missed" honest while the app stays open. */
     private val today = flow { while (true) { emit(LocalDate.now()); delay(30_000) } }.distinctUntilChanged()
     private val tick = flow { while (true) { emit(Unit); delay(60_000) } }
@@ -72,7 +78,7 @@ class HomeVm @Inject constructor(private val people: People, documents: Document
 fun HomeScreen(vm: HomeVm = hiltViewModel()) {
     val s = vm.state.collectAsStateWithLifecycle().value; val nav = LocalNav.current; val c = LocalContext.current; val today = LocalDate.now()
     val title = Format.weekday(c, today); val sub = Format.long(c, today); val g = gutter
-    Screen(title, sub = sub, actions = { RoundButton(R.drawable.ic_spark, stringResource(R.string.ask_about_the_records)) { nav.go(Ask) }; RoundButton(R.drawable.ic_search, stringResource(R.string.search_records)) { nav.go(SearchAll) } }) {
+    Screen(title, sub = sub, actions = { RoundButton(R.drawable.ic_spark, stringResource(R.string.ask_about_the_records)) { nav.go(AskAi()) }; RoundButton(R.drawable.ic_search, stringResource(R.string.search_records)) { nav.go(SearchAll) } }) {
         if (s == null) { items(4) { Skeleton(height = if (it == 0) 210.dp else 84.dp) }; return@Screen }
         val by = s.audience.visible.associateBy { it.id }; val many = s.audience.shown.size > 1; val who = if (many) by else emptyMap()
         if (s.audience.visible.size > 1) item("people") { PeopleStrip(s.audience.visible, s.audience.selected, Modifier.bleed(g)) { vm.choose(it) } }
@@ -91,6 +97,7 @@ fun HomeScreen(vm: HomeVm = hiltViewModel()) {
             if (list.isNotEmpty()) Column(Modifier.animateContentSize()) { var all by remember { mutableStateOf(false) }; SectionTitle(stringResource(R.string.needs_you), Modifier.padding(bottom = 10.dp), if (list.size > 3 && !all) pluralStringResource(R.plurals.show_all, list.size, list.size) else null) { all = true }
                 Group { list.take(if (all) 50 else 3).forEachIndexed { i, t -> if (i > 0) Hairline(58.dp); Item(t.title, sub = t.sub, icon = t.icon, onClick = { if (t.route == Records) nav.tab(Records) else nav.go(t.route) }) } } }
         }
+        item("ai") { AiHere(vm, nav) }
         if (s.tests > 0) item("labs") { Column {
             SectionTitle(stringResource(R.string.latest_results), Modifier.padding(bottom = 10.dp), stringResource(R.string.see_all)) { nav.tab(Health) }
             Group { Item(if (s.outside == 0) stringResource(R.string.every_latest_result_is_within_its_labs_range) else pluralStringResource(R.plurals.latest_results_are_outside_their_labs_range, s.outside, s.outside), sub = pluralStringResource(R.plurals.tests_on_record, s.tests, s.tests), icon = R.drawable.ic_flask, onClick = { nav.tab(Health) })
@@ -104,6 +111,15 @@ fun HomeScreen(vm: HomeVm = hiltViewModel()) {
         if (s.spent > 0 || s.spentBefore > 0) item("money") { Panel(onClick = { nav.go(Expenses) }) { Beside(Modifier.fillMaxWidth(), { Text(stringResource(R.string.last_month, Money.format(s.spentBefore, s.currency)), style = ty.bodySmall.digits, color = cs.onSurfaceVariant) }) { Column { Text(stringResource(R.string.spent_this_month), style = ty.bodyMedium, color = cs.onSurfaceVariant); Text(Money.format(s.spent, s.currency), style = ty.headlineMedium.digits) } } } }
     }
 }
+
+/** The way to ask, what the model is reading just now, or the offer to set it up. */
+@Composable private fun AiHere(vm: HomeVm, nav: Nav) { val m by vm.model.collectAsStateWithLifecycle(); val p by vm.prefs.collectAsStateWithLifecycle(); val work by vm.work.collectAsStateWithLifecycle(); val fits = remember { vm.fits() }
+    when (val x = m) {
+        is ModelState.Ready -> if (p?.aiEnabled == true) Panel(Modifier.fillMaxWidth(), onClick = { nav.go(AskAi()) }, padding = PaddingValues(horizontal = 16.dp, vertical = 13.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Orb(38.dp, busy = work.isNotEmpty()); Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(stringResource(R.string.ask_about_your_records), style = ty.titleMedium); if (work.isNotEmpty()) Text(pluralStringResource(R.plurals.reading_documents, work.size, work.size), style = ty.bodySmall, color = cs.onSurfaceVariant) }; Icon(R.drawable.ic_message, tint = cs.primary) } }
+        is ModelState.Loading -> Panel(Modifier.fillMaxWidth(), onClick = { nav.go(AiSetup) }, padding = PaddingValues(horizontal = 16.dp, vertical = 13.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Orb(38.dp, busy = true); Column(Modifier.weight(1f).padding(start = 14.dp)) { Text(stringResource(R.string.the_ai_is_on_its_way), style = ty.titleMedium); androidx.compose.material3.LinearProgressIndicator({ x.bytes.toFloat() / x.brain.bytes }, Modifier.fillMaxWidth().padding(top = 9.dp)) } } }
+        ModelState.Absent -> if (p?.aiOffer == true && fits) Invite(stringResource(R.string.let_an_ai_read_and_explain_your_records), stringResource(R.string.it_runs_on_this_phone_so_nothing_is_sent_any), nav) { vm.decline() }
+        else -> {}
+    } }
 
 @Composable private fun Start(people: Int) { val nav = LocalNav.current; Column(Modifier.padding(top = 8.dp)) { SectionTitle(stringResource(R.string.start_here), Modifier.padding(bottom = 10.dp)); Group {
     Item(stringResource(R.string.add_a_report), sub = stringResource(R.string.scan_it_or_pick_a_pdf_or_a_photo), icon = R.drawable.ic_scan, onClick = { nav.go(Scan) }); Hairline(58.dp); Item(stringResource(R.string.add_a_medicine), sub = stringResource(R.string.get_a_reminder_when_a_dose_is_due), icon = R.drawable.ic_pill, onClick = { nav.go(MedicineEdit()) }); Hairline(58.dp)

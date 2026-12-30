@@ -29,7 +29,7 @@ class PipelineTest {
         assertTrue("unconfirmed results stay out of charts", parts.labs.confirmed.first().isEmpty())
         val l = parts.labs.ofDocument(id).first().associateBy { it.code }; assertEquals(setOf(11.4, 0.82, 3.10), l.values.map { it.value }.toSet()); val hb = l.values.first { it.value == 11.4 }; assertEquals(12.0, hb.low!!, 0.0); assertEquals(15.0, hb.high!!, 0.0); assertNotNull(hb.box)
         parts.labs.confirmAll(l.values.toList()); val c = parts.labs.confirmed.first(); assertEquals(3, c.size); assertTrue(parts.search.run("haemoglobin").hits.isNotEmpty())
-        val a = parts.assistant.ask("What was the last haemoglobin?"); assertEquals("11.4 g/dL", a.lines.single().value); assertEquals(id, a.lines.single().documentId)
+        val r = parts.librarian.forQuestion("What was the last haemoglobin?", 9000).facts.single { it.value == "11.4 g/dL" }; assertEquals(id, r.document); assertEquals(RangeStatus.BELOW, r.status)
     }
     @Test fun pdfToConfirmedResult() = runBlocking { follow(pdf()) }
     @Test fun photoToConfirmedResult() = runBlocking { follow(picture()) }

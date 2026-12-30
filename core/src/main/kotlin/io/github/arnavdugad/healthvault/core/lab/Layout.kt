@@ -34,9 +34,13 @@ data class Line(val words: List<Word>) {
 data class PageLayout(val width: Float, val height: Float, val words: List<Word>) {
     /** Words grouped into visual lines, top to bottom, each left to right. */
     fun lines(): List<Line> {
+        val all = words.filter { it.text.isNotBlank() }; if (all.isEmpty()) return emptyList()
+        // A dash is only as tall as its stroke. Such marks join the line they stand in once the lines are known.
+        val usual = all.filter { w -> w.text.any(Char::isLetterOrDigit) }.map { it.h }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
+        val (marks, solid) = all.partition { w -> w.h < usual * 0.5f && w.text.none(Char::isLetterOrDigit) }
         val open = ArrayList<MutableList<Word>>()
         val centres = ArrayList<Float>()
-        for (w in words.filter { it.text.isNotBlank() }.sortedBy { it.cy }) {
+        for (w in solid.sortedBy { it.cy }) {
             var best = -1; var bestD = Float.MAX_VALUE
             for (i in max(0, open.size - 6) until open.size) {
                 val d = abs(centres[i] - w.cy)
@@ -45,6 +49,11 @@ data class PageLayout(val width: Float, val height: Float, val words: List<Word>
             }
             if (best < 0) { open += mutableListOf(w); centres += w.cy }
             else { open[best] += w; centres[best] = open[best].map { it.cy }.average().toFloat() }
+        }
+        val spans = open.map { l -> l.minOf { it.y0 } to l.maxOf { it.y1 } }
+        for (w in marks) {
+            val i = spans.indices.filter { w.cy >= spans[it].first - 1 && w.cy <= spans[it].second + 1 }.minByOrNull { abs(centres[it] - w.cy) }
+            if (i == null) open += mutableListOf(w) else open[i] += w.copy(y0 = spans[i].first, y1 = spans[i].second)
         }
         return open.map { Line(it.sortedBy(Word::x0)) }.sortedBy { it.cy }
     }
